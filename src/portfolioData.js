@@ -803,8 +803,8 @@ export const projects = [
     featured: true,
     accent: 'from-lime-500/20 via-emerald-500/10 to-teal-500/5',
     badge: 'Live Client Production',
-    heroImage: '/project-images/covers/norbertos.webp',
-    displayImage: '/project-images/covers/norbertos.webp',
+    heroImage: '/project-images/covers/norbertos-banner.webp',
+    displayImage: '/project-images/covers/norbertos-banner.webp',
     images: norbertosScreenshots,
     tools: [
       'Next.js (App Router)',
