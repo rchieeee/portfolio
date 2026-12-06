@@ -92,6 +92,10 @@ export default function InteractiveAvatar() {
         <img
           src={profile.avatar}
           alt={profile.name}
+          width={96}
+          height={96}
+          decoding="async"
+          fetchPriority="high"
           className="h-20 w-20 sm:h-24 sm:w-24 object-cover object-top transition-transform duration-300 group-hover:scale-108"
         />
 

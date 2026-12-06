@@ -260,10 +260,13 @@ export default function App() {
       />
 
       {/* Technical Case Study Modal */}
-      <CaseStudyModal
-        slug={caseStudySlug}
-        onClose={() => setCaseStudySlug(null)}
-      />
+      {caseStudySlug && (
+        <CaseStudyModal
+          key={caseStudySlug}
+          slug={caseStudySlug}
+          onClose={() => setCaseStudySlug(null)}
+        />
+      )}
     </div>
   )
 }

@@ -117,6 +117,13 @@ export default function TechStackFitChecker() {
         desc: 'Enterprise treasury portal with multi-factor authentication, row-level security, and audit trails.',
       })
     }
+    if (selected.some((s) => ['nextjs', 'react', 'supabase', 'tailwind', 'realtime'].includes(s))) {
+      projects.push({
+        name: "Norberto's Pickle Kitchen",
+        stack: 'Next.js + Supabase + PWA + POS',
+        desc: 'Commercial indoor pickleball club booking PWA, dynamic court scheduler, 5-role RBAC, and unified POS register.',
+      })
+    }
     if (selected.some((s) => ['flutter', 'sqlite', 'firestore'].includes(s))) {
       projects.push({
         name: 'CloudZone POS',

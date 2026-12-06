@@ -1,18 +1,34 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { projects } from '../portfolioData'
 import { sounds } from '../utils/audio'
+import { isImageLoaded, markImageLoaded, preloadBatch, preloadImage } from '../utils/imageCache'
+
+const EMPTY_IMAGES = []
 
 export default function CaseStudyModal({ slug, onClose }) {
   const [selectedScreenIdx, setSelectedScreenIdx] = useState(0)
   const [lightboxOpen, setLightboxOpen] = useState(false)
+  const [loadedUrls, setLoadedUrls] = useState(() => ({}))
+  const thumbRefs = useRef([])
 
   const project = projects.find((p) => p.slug === slug)
   const isKaban = project?.id === 'kaban'
+  const isNorbertos = project?.id === 'norbertos'
   const isPnp = project?.id === 'pnp-ccacgi'
   const isCloudzone = project?.id === 'cloudzone-pos'
   const isCheckpoint = project?.id === 'checkpoint'
-  const screenshots = project?.images || []
+  const screenshots = project?.images || EMPTY_IMAGES
   const activeScreenshot = screenshots[selectedScreenIdx] || screenshots[0]
+
+  const isActiveLoaded = Boolean(
+    activeScreenshot?.src && (isImageLoaded(activeScreenshot.src) || loadedUrls[activeScreenshot.src])
+  )
+
+  const handleImageLoad = (src) => {
+    if (!src) return
+    markImageLoaded(src)
+    setLoadedUrls((prev) => (prev[src] ? prev : { ...prev, [src]: true }))
+  }
 
   const handlePrevImg = () => {
     sounds.play('tick')
@@ -23,6 +39,29 @@ export default function CaseStudyModal({ slug, onClose }) {
     sounds.play('tick')
     setSelectedScreenIdx((prev) => (prev < screenshots.length - 1 ? prev + 1 : 0))
   }
+
+  // Sliding-window prefetch: preload current + neighbors so navigation feels instantaneous
+  useEffect(() => {
+    const len = screenshots.length
+    if (!len) return
+    const prevIdx = (selectedScreenIdx - 1 + len) % len
+    const nextIdx = (selectedScreenIdx + 1) % len
+    const next2Idx = (selectedScreenIdx + 2) % len
+    preloadBatch([
+      screenshots[selectedScreenIdx]?.src,
+      screenshots[nextIdx]?.src,
+      screenshots[prevIdx]?.src,
+      screenshots[next2Idx]?.src,
+    ])
+  }, [selectedScreenIdx, screenshots])
+
+  // Keep the active thumbnail centered in the scrollable thumbnail strip
+  useEffect(() => {
+    const el = thumbRefs.current[selectedScreenIdx]
+    if (el && typeof el.scrollIntoView === 'function') {
+      el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' })
+    }
+  }, [selectedScreenIdx])
 
   // Keyboard navigation: ArrowLeft, ArrowRight, Escape
   useEffect(() => {
@@ -53,6 +92,14 @@ export default function CaseStudyModal({ slug, onClose }) {
       return 'Live app'
     }
   }
+
+  // Windowed slides: only render prev, active, and next full-res frames in the DOM
+  const len = screenshots.length
+  const prevIdx = len > 1 ? (selectedScreenIdx - 1 + len) % len : -1
+  const nextIdx = len > 1 ? (selectedScreenIdx + 1) % len : -1
+  const visibleIndices = Array.from(
+    new Set([prevIdx, selectedScreenIdx, nextIdx].filter((i) => i >= 0 && i < len))
+  )
 
   return (
     <div
@@ -110,35 +157,50 @@ export default function CaseStudyModal({ slug, onClose }) {
         {/* ── Scrollable Body Area ── */}
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6 [scrollbar-width:thin]">
 
-          {/* ── Minimal Image Gallery ── */}
+          {/* ── Minimal Image Gallery (Windowed DOM + Adjacent Preloading) ── */}
           {screenshots.length > 0 && activeScreenshot && (
             <div className="space-y-2.5">
               {/* Main Image Frame with Uncropped Display & Ambient Backdrop */}
               <div className="relative group overflow-hidden rounded-xl border border-gray-200 bg-[#07080c] h-[360px] sm:h-[460px] md:h-[500px] flex items-center justify-center shadow-sm dark:border-gray-800">
-                {screenshots.map((scr, idx) => (
-                  <div
-                    key={scr.id}
-                    className={`absolute inset-0 flex items-center justify-center p-2 transition-opacity duration-500 ease-in-out ${
-                      selectedScreenIdx === idx ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
-                    }`}
-                  >
-                    {/* Ambient blurred backdrop glow */}
-                    <img
-                      src={scr.src}
-                      alt=""
-                      aria-hidden="true"
-                      className="absolute inset-0 h-full w-full object-cover blur-2xl opacity-15 scale-110 pointer-events-none"
-                    />
+                {/* Ambient blurred backdrop glow for active screenshot */}
+                <img
+                  src={activeScreenshot.src}
+                  alt=""
+                  aria-hidden="true"
+                  decoding="async"
+                  className="absolute inset-0 h-full w-full object-cover blur-2xl opacity-15 scale-110 pointer-events-none transition-opacity duration-500"
+                />
 
-                    {/* Uncropped Full-Fidelity Screenshot */}
-                    <img
-                      src={scr.src}
-                      alt={scr.title}
-                      className="relative z-10 max-h-full max-w-full h-auto w-auto object-contain cursor-zoom-in rounded-lg shadow-lg"
-                      onClick={() => setLightboxOpen(true)}
-                    />
+                {/* Subtle loading indicator while active frame decodes */}
+                {!isActiveLoaded && (
+                  <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
+                    <div className="h-6 w-6 animate-spin rounded-full border-2 border-white/20 border-t-white/80" />
                   </div>
-                ))}
+                )}
+
+                {visibleIndices.map((idx) => {
+                  const scr = screenshots[idx]
+                  const isActive = selectedScreenIdx === idx
+                  return (
+                    <div
+                      key={scr.id}
+                      className={`absolute inset-0 flex items-center justify-center p-2 transition-opacity duration-300 ease-in-out ${
+                        isActive ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
+                      }`}
+                    >
+                      {/* Uncropped Full-Fidelity Screenshot */}
+                      <img
+                        src={scr.src}
+                        alt={scr.title}
+                        decoding="async"
+                        fetchPriority={isActive ? 'high' : 'low'}
+                        onLoad={() => handleImageLoad(scr.src)}
+                        className="relative z-10 max-h-full max-w-full h-auto w-auto object-contain cursor-zoom-in rounded-lg shadow-lg"
+                        onClick={() => setLightboxOpen(true)}
+                      />
+                    </div>
+                  )
+                })}
 
                 {/* ── Visible & Prominent Left Arrow Button ── */}
                 <button
@@ -207,12 +269,16 @@ export default function CaseStudyModal({ slug, onClose }) {
                 </div>
               </div>
 
-              {/* Minimal Thumbnail Strip */}
+              {/* Minimal Thumbnail Strip (Lightweight WebP Thumbs + Hover Prefetch) */}
               <div className="flex gap-1.5 overflow-x-auto py-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                 {screenshots.map((scr, idx) => (
                   <button
                     key={scr.id}
+                    ref={(el) => {
+                      thumbRefs.current[idx] = el
+                    }}
                     type="button"
+                    onMouseEnter={() => preloadImage(scr.src)}
                     onClick={() => {
                       sounds.play('tick')
                       setSelectedScreenIdx(idx)
@@ -222,8 +288,15 @@ export default function CaseStudyModal({ slug, onClose }) {
                         ? 'border-gray-950 dark:border-white ring-1 ring-gray-950 dark:ring-white opacity-100'
                         : 'border-gray-200 dark:border-gray-800 opacity-40 hover:opacity-80'
                     }`}
+                    title={scr.title}
                   >
-                    <img src={scr.src} alt={scr.title} className="h-full w-full object-cover object-top" />
+                    <img
+                      src={scr.thumb || scr.src}
+                      alt={scr.title}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover object-top"
+                    />
                   </button>
                 ))}
               </div>
@@ -303,6 +376,30 @@ export default function CaseStudyModal({ slug, onClose }) {
                 </h4>
                 <p className="mt-1.5">
                   To prevent lost collections during campus Wi-Fi blackouts, KABAN employs a dual-layer sync model: Supabase PostgreSQL acts as cloud source of truth, backed by a LocalStorage offline queue and SWR cache layer. Realtime WebSocket channels instantly sync transactions across multiple concurrent treasurers.
+                </p>
+              </div>
+            )}
+
+            {/* Norberto's Specific: Dual-Portal Booking Engine & Unified POS */}
+            {isNorbertos && (
+              <div className="border-t border-gray-100 pt-4 dark:border-gray-800/80">
+                <h4 className="font-mono text-xs uppercase tracking-wider text-gray-950 dark:text-white font-semibold">
+                  Dual-Portal Booking Engine &amp; Unified POS Payment Verification
+                </h4>
+                <p className="mt-1.5">
+                  Unifies a 1-tap installable customer PWA with an enterprise venue Admin OS across all 3 indoor and covered courts (7 AM–1 AM). Hourly booking slots dynamically compute daytime (₱150/hr) and peak (₱250/hr) pricing, promo code rules, Open Play queues, Academy coaching lessons, and Pro Shop equipment rentals/sales—reconciling online GCash and bank transfer proof screenshots alongside front-desk Walk-In POS transactions.
+                </p>
+              </div>
+            )}
+
+            {/* Norberto's Specific: Enterprise 5-Role RBAC & Security Telemetry */}
+            {isNorbertos && (
+              <div className="border-t border-gray-100 pt-4 dark:border-gray-800/80">
+                <h4 className="font-mono text-xs uppercase tracking-wider text-gray-950 dark:text-white font-semibold">
+                  Enterprise 5-Role RBAC, Turnstile Shielding &amp; Security Telemetry
+                </h4>
+                <p className="mt-1.5">
+                  Customer logins pair Cloudflare Turnstile verification with instant Google OAuth, while staff back-office terminals enforce encrypted 12-hour sessions and strict 5-role permission boundaries (Owner, Manager, Staff, Cashier, Coach). Owners can remotely trigger staff PIN resets, monitor real-time visitor presence, receive high-priority security notifications on new-device IP sign-ins, and export consolidated Excel/PDF audit trails.
                 </p>
               </div>
             )}
@@ -445,7 +542,7 @@ export default function CaseStudyModal({ slug, onClose }) {
                 {getHostname(project.liveUrl)} ↗
               </a>
             )}
-            {project.githubUrl && (
+            {project.githubUrl ? (
               <a
                 href={project.githubUrl}
                 target="_blank"
@@ -455,6 +552,10 @@ export default function CaseStudyModal({ slug, onClose }) {
               >
                 GitHub ↗
               </a>
+            ) : (
+              <span className="text-gray-400 dark:text-gray-600">
+                Private Client Codebase
+              </span>
             )}
           </div>
 
@@ -517,6 +618,7 @@ export default function CaseStudyModal({ slug, onClose }) {
             <img
               src={activeScreenshot.src}
               alt={activeScreenshot.title}
+              decoding="async"
               className="max-h-[82vh] w-auto rounded-xl object-contain shadow-2xl border border-gray-800"
             />
             <div className="mt-3 text-center font-mono text-white text-xs">
