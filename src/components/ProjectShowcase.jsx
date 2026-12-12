@@ -236,7 +236,7 @@ export default function ProjectShowcase({ onOpenCaseStudy }) {
                 <div className="pt-2">
                   <div className="mb-4 flex items-center justify-between border-b border-gray-200/80 pb-2.5 font-mono text-[11px] uppercase tracking-wider text-gray-400 dark:border-gray-800/80 dark:text-gray-500">
                     <span>More Projects — Archive &amp; Mobile Systems</span>
-                    <span>{moreProjects.length} Additional Build</span>
+                    <span>{moreProjects.length} {moreProjects.length === 1 ? 'Additional Build' : 'Additional Builds'}</span>
                   </div>
                   <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                     {moreProjects.map((project) => (

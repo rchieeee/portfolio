@@ -17,6 +17,7 @@ export default function CaseStudyModal({ slug, onClose }) {
   const isPnp = project?.id === 'pnp-ccacgi'
   const isCloudzone = project?.id === 'cloudzone-pos'
   const isCheckpoint = project?.id === 'checkpoint'
+  const isLiem = project?.id === 'liem-barbershop'
   const screenshots = project?.images || EMPTY_IMAGES
   const activeScreenshot = screenshots[selectedScreenIdx] || screenshots[0]
 
@@ -451,6 +452,30 @@ export default function CaseStudyModal({ slug, onClose }) {
                 </h4>
                 <p className="mt-1.5">
                   To prevent silent SQLite foreign key constraint failures during cross-device document merges, the SyncEngine dynamically toggles <code>PRAGMA foreign_keys = OFF</code> during listener-driven upserts. Furthermore, the master admin console features an instant <b>Remote Factory Reset Signal</b>: writing a timestamp to Firestore triggers active cashier listeners to atomically wipe all local SQLite tables and fire an <code>onForceLogout</code> stream, instantly kicking unauthorized terminals back to login.
+                </p>
+              </div>
+            )}
+
+            {/* Liêm Barber Shop Specific: Dual-Persona Gemini AI & Generative UI In-Chat Booking */}
+            {isLiem && (
+              <div className="border-t border-gray-100 pt-4 dark:border-gray-800/80">
+                <h4 className="font-mono text-xs uppercase tracking-wider text-gray-950 dark:text-white font-semibold">
+                  Dual-Persona Gemini AI &amp; Generative UI In-Chat Booking
+                </h4>
+                <p className="mt-1.5">
+                  The server-only <code>ai-chat</code> Deno Edge Function dynamically adapts between two personas based on JWT role: <b>Liem AI Concierge</b> for customers (deterministic database quick answers, interactive Style &amp; Barber recommendation cards, and the Direct In-Chat Booking sheet calling <code>create_appointment</code>) and the <b>Executive AI Assistant</b> for Admin, Manager, and Cashier roles (Gemini function calling across live financial/booking <code>READ_TOOLS</code> plus gated inline <code>WRITE_TOOLS</code> confirmation cards). Server quotas are enforced atomically in Postgres via <code>pg_advisory_xact_lock</code> (10 req/min, 200 req/day), while <code>barber</code>/<code>staff</code> accounts remain isolated with HTTP 403.
+                </p>
+              </div>
+            )}
+
+            {/* Liêm Barber Shop Specific: PostgreSQL GiST Zero Double-Booking & 6-Role Security */}
+            {isLiem && (
+              <div className="border-t border-gray-100 pt-4 dark:border-gray-800/80">
+                <h4 className="font-mono text-xs uppercase tracking-wider text-gray-950 dark:text-white font-semibold">
+                  PostgreSQL GiST Zero Double-Booking &amp; 6-Role Security Architecture
+                </h4>
+                <p className="mt-1.5">
+                  Concurrency safety is enforced at the database layer via the <code>appointments_staff_no_overlap</code> GiST exclusion constraint (<code>tstzrange</code>) alongside 10 tables, 5 security-definer RLS views, and 14+ RPCs mirroring 8 AM–6 PM 30-minute slot, 3-booking, and 90-day horizon caps. <code>AuthGate</code> routes 6 roles (<code>customer</code>, <code>barber</code>, <code>staff</code>, <code>admin</code>, <code>manager</code>, <code>cashier</code>) across 3 portals, paired with <code>create-staff</code> and anonymized <code>delete-account</code> Edge Functions plus magic-byte Storage upload verification.
                 </p>
               </div>
             )}

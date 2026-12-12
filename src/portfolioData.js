@@ -30,7 +30,7 @@ export const socials = [
 ]
 
 export const keyMetrics = [
-  { label: 'Projects Shipped', value: '5+', detail: 'Full-stack & AI applications' },
+  { label: 'Projects Shipped', value: '6+', detail: 'Full-stack & AI applications' },
   { label: 'Core Stack', value: 'React / Node', detail: 'Next.js, Python, PostgreSQL' },
   { label: 'AI Harnesses', value: 'Deterministic', detail: 'Validation & RAG pipelines' },
   { label: 'Base Location', value: 'PH / UTC+8', detail: 'Lupon, Davao Oriental' },
@@ -730,6 +730,105 @@ export const checkpointScreenshots = [
   },
 ]
 
+export const liemBarbershopScreenshots = [
+  {
+    id: 'liem-onboarding',
+    title: 'Branded Landing & Role-Aware Entry',
+    category: 'Onboarding',
+    src: '/project-images/liem-barbershop/01_onboarding.webp',
+    thumb: '/project-images/liem-barbershop/thumbs/01_onboarding.webp',
+    desc: 'Role-aware Flutter entry hub routing customers, barbers, staff, and managers via Supabase Auth & Google OAuth into dedicated portals.',
+  },
+  {
+    id: 'liem-customer-home',
+    title: 'Customer Home, Active Booking & Service Catalog',
+    category: 'Customer Portal',
+    src: '/project-images/liem-barbershop/02_customer_home.webp',
+    thumb: '/project-images/liem-barbershop/thumbs/02_customer_home.webp',
+    desc: 'Customer home screen featuring upcoming appointment status cards, rated grooming packages in VND (₫), and quick access to Liem AI Concierge.',
+  },
+  {
+    id: 'liem-customer-booking',
+    title: 'Conflict-Free Slot Picker (8 AM–6 PM · 30m Steps)',
+    category: 'Booking Engine',
+    src: '/project-images/liem-barbershop/03_customer_booking.webp',
+    thumb: '/project-images/liem-barbershop/thumbs/03_customer_booking.webp',
+    desc: 'Interactive scheduler querying PostgreSQL get_staff_busy_intervals RPCs across 8:00 AM–6:00 PM 30-minute intervals with GiST zero-overlap enforcement.',
+  },
+  {
+    id: 'liem-customer-appointments',
+    title: 'Appointments Lifecycle, Barber Notes & Reviews',
+    category: 'Customer Portal',
+    src: '/project-images/liem-barbershop/04_customer_appointments.webp',
+    thumb: '/project-images/liem-barbershop/thumbs/04_customer_appointments.webp',
+    desc: 'Full appointment lifecycle tracker displaying pending approval, saved barber clipper/styling notes, and one-tap feedback review submission.',
+  },
+  {
+    id: 'liem-barber-queue',
+    title: 'Live Chair Queue, Status Controls & Checkout',
+    category: 'Barber Portal',
+    src: '/project-images/liem-barbershop/05_barber_live_queue.webp',
+    thumb: '/project-images/liem-barbershop/thumbs/05_barber_live_queue.webp',
+    desc: "Dedicated barber terminal displaying today's chair metrics, booking approve/decline actions, start-cut controls, clipper notes, and checkout.",
+  },
+  {
+    id: 'liem-barber-reviews',
+    title: 'Verified Customer Reviews & Ratings (Dark Mode)',
+    category: 'Barber Portal',
+    src: '/project-images/liem-barbershop/06_barber_reviews_dark.webp',
+    thumb: '/project-images/liem-barbershop/thumbs/06_barber_reviews_dark.webp',
+    desc: 'Material 3 dark-theme review analytics aggregating 5-star ratings and verified post-cut client testimonials from PostgreSQL feedback records.',
+  },
+  {
+    id: 'liem-admin-dashboard',
+    title: 'Executive KPI Dashboard & 7-Day Analytics (Dark Mode)',
+    category: 'Admin Oversight',
+    src: '/project-images/liem-barbershop/07_admin_dashboard_dark.webp',
+    thumb: '/project-images/liem-barbershop/thumbs/07_admin_dashboard_dark.webp',
+    desc: 'Owner/manager command center pulling Vietnam timezone (UTC+7) revenue in VND, daily booking velocity, 7-day charts, and pending queue counters.',
+  },
+  {
+    id: 'liem-admin-ai',
+    title: 'Executive AI Assistant & Live Revenue Tool Calls',
+    category: 'Executive AI',
+    src: '/project-images/liem-barbershop/08_admin_ai_assistant_dark.webp',
+    thumb: '/project-images/liem-barbershop/thumbs/08_admin_ai_assistant_dark.webp',
+    desc: 'Server-side Gemini Executive Copilot querying live PostgreSQL financials across Cash, Mobile, and Card payment channels with itemized tip metrics.',
+  },
+  {
+    id: 'liem-ai-welcome',
+    title: 'Liem AI Concierge & Deterministic Quick Questions',
+    category: 'AI Concierge (1/4)',
+    src: '/project-images/liem-barbershop/09_ai_workflow_1_welcome.webp',
+    thumb: '/project-images/liem-barbershop/thumbs/09_ai_workflow_1_welcome.webp',
+    desc: 'Customer-facing AI Concierge welcome view offering instant zero-latency chips grounded directly in live Supabase service and barber catalog views.',
+  },
+  {
+    id: 'liem-ai-style-cards',
+    title: 'Generative UI Recommended Styles Cards',
+    category: 'AI Concierge (2/4)',
+    src: '/project-images/liem-barbershop/10_ai_workflow_2_style_cards.webp',
+    thumb: '/project-images/liem-barbershop/thumbs/10_ai_workflow_2_style_cards.webp',
+    desc: 'Parses Gemini responses into interactive Generative UI style cards featuring haircut thumbnails, VND pricing, duration badges, and direct booking triggers.',
+  },
+  {
+    id: 'liem-ai-inchat-booking',
+    title: 'Direct In-Chat Booking Sheet & Slot Picker',
+    category: 'AI Concierge (3/4)',
+    src: '/project-images/liem-barbershop/11_ai_workflow_3_inchat_booking.webp',
+    thumb: '/project-images/liem-barbershop/thumbs/11_ai_workflow_3_inchat_booking.webp',
+    desc: 'Interactive _InChatBookingSheet modal launched straight inside the AI conversation to choose barber, date, and conflict-free 30-minute time slot.',
+  },
+  {
+    id: 'liem-ai-confirmed',
+    title: 'Instant In-Chat Booking Confirmation Bubble',
+    category: 'AI Concierge (4/4)',
+    src: '/project-images/liem-barbershop/12_ai_workflow_4_confirmed.webp',
+    thumb: '/project-images/liem-barbershop/thumbs/12_ai_workflow_4_confirmed.webp',
+    desc: 'Executes the PostgreSQL create_appointment RPC cleanly and renders an inline Booking Confirmed summary bubble right inside the chat thread.',
+  },
+]
+
 export const projects = [
   {
     id: 'kaban',
@@ -1019,6 +1118,61 @@ export const projects = [
     githubUrl: 'https://github.com/rchieeee',
     liveUrl: 'https://github.com/rchieeee',
   },
+  {
+    id: 'liem-barbershop',
+    slug: 'liem-barbershop',
+    name: 'Liêm Barber Shop — AI Booking & Shop OS',
+    category: 'AI Concierge, Flutter & Supabase',
+    tagline: 'Cross-platform Flutter & Supabase barbershop ecosystem with a dual-persona Gemini AI Concierge & Executive Copilot, Generative UI in-chat booking, and GiST zero double-booking.',
+    year: '2026',
+    featured: false,
+    accent: 'from-sky-500/20 via-indigo-500/10 to-violet-500/5',
+    badge: 'Cross-Platform AI App',
+    heroImage: '/project-images/covers/liem-barbershop.webp',
+    displayImage: '/project-images/covers/liem-barbershop.webp',
+    images: liemBarbershopScreenshots,
+    tools: [
+      'Flutter 3 (Android / Web / Desktop)',
+      'Dart',
+      'Supabase (PostgreSQL 17)',
+      'Deno Edge Functions',
+      'Google Gemini API (Function Calling)',
+      'Generative UI & In-Chat Booking',
+      'PostgreSQL GiST Exclusion Constraints',
+      'Row-Level Security (RLS) & 14+ RPCs',
+      '6-Role Auth & Google OAuth',
+      'Material 3 (Light & Dark Themes)',
+      'Atomic Advisory-Lock AI Quotas',
+      'Offline Bundled Typography & Cache',
+    ],
+    stats: [
+      { label: 'AI Personas', value: 'Customer + Executive Copilot' },
+      { label: 'Concurrency Guard', value: 'Postgres GiST Zero-Overlap' },
+      { label: 'Backend Engine', value: '10 Tables · 14+ RPCs · 3 Edge Fns' },
+      { label: 'Role Matrix', value: '6-Role RBAC + RLS Views' },
+    ],
+    summary:
+      'A cross-platform Flutter & Supabase barbershop ecosystem uniting customer self-booking, live barber chair queues, dark-mode admin analytics, and a dual-persona Gemini AI assistant with Generative UI in-chat booking.',
+    overview:
+      'Liêm Barber Shop replaces fragmented chat booking and manual paper ledgers with a unified Flutter 3 application spanning Android, Web, and Desktop backed by Supabase (PostgreSQL 17, Auth, Storage, and Deno Edge Functions). AuthGate routes six database roles into purpose-built Customer, Barber, and Admin/Operations portals supporting Material 3 light/dark themes, VND (₫) pricing, and Vietnam (UTC+7) operational reporting.',
+    challenge:
+      'Barbershops running concurrent booking channels frequently suffer from double-booked time slots, lost haircut preference notes, zero-visibility chair queues, and manual daily cash reconciliation. At the same time, shipping an AI assistant directly inside a client app creates risks of exposing Gemini API keys, hallucinating unverified prices, or letting customers bypass rate limits.',
+    solution:
+      'Engineered an atomic backend using a PostgreSQL GiST exclusion constraint (appointments_staff_no_overlap) paired with 14+ Security-Definer RPCs and 5 RLS views so concurrent double-booking is impossible at the database layer. Kept GEMINI_API_KEY strictly inside the ai-chat Deno Edge Function with pg_advisory_xact_lock quotas (10 req/min, 200 req/day), grounding Customer Generative UI cards and Admin function-calling tools in live database records.',
+    highlights: [
+      'Dual-Persona Gemini AI Edge Function: Customer Liem AI Concierge & Operations Executive AI Assistant running server-side',
+      'Generative UI & Direct In-Chat Booking: Renders interactive Style/Barber cards and _InChatBookingSheet inside chat threads',
+      'PostgreSQL GiST Exclusion Constraint: Enforces zero double-booking across 8 AM–6 PM 30-min slots, 3 max upcoming, and 90-day horizon',
+      'Atomic Advisory-Lock AI Quotas: Enforces 10 req/min and 200 req/day limits in Postgres via pg_advisory_xact_lock with HTTP 403 barber isolation',
+      '10 Tables, 5 Security-Definer RLS Views & 3 Deno Edge Functions (ai-chat, create-staff, and transaction-preserving delete-account)',
+      'Barber Chair Execution Flow: Live Today queue, Approve/Decline, Start Cut, saved clipper notes, VND checkout with tips, and verified feedback',
+      'Security & Media Hardening: Magic-byte Storage validation, offline-bundled Manrope fonts, and 9 automated Flutter widget/security test suites',
+    ],
+    developer: 'Archie S. Boiser',
+    organization: 'Liêm Barber Shop · Cross-Platform Flutter & Supabase System',
+    githubUrl: null,
+    liveUrl: null,
+  },
 ]
 
 export const experience = [
@@ -1146,6 +1300,7 @@ export const terminalCommands = {
   • pnp         - Inspect PNP-CCACGI Personnel Registry & Attendance Platform
   • checkpoint  - Inspect Checkpoint AI Biometric Campus Attendance System
   • cloudzone   - Inspect CloudZone POS Multi-Device Retail System (More Projects)
+  • liem        - Inspect Liêm Barber Shop Flutter + Gemini AI Booking App
   • cv          - View Archie's verified CV / Resume (Google Docs)
   • play        - Launch Cyber Air Hockey 2D arcade game
   • intro       - Replay cinematic preloader sequence ("archie" -> "AI")
@@ -1214,6 +1369,16 @@ export const terminalCommands = {
 • Key Tech: Bidirectional Stream Sync, FK-Safe Replication, Remote Factory Reset
 • Output: Thermal-printable PDF receipts & CSV sales export
 • Developer: Archie S. Boiser`,
+  liem: `💈 Liêm Barber Shop — AI Booking & Shop OS [Cross-Platform AI App]
+• Platforms: Flutter 3 (Android, Web, Desktop) + Supabase (PostgreSQL 17, Edge Functions)
+• AI Engine: Dual-Persona Google Gemini (Customer AI Concierge + Executive AI Copilot)
+• Key Tech: Generative UI In-Chat Booking, GiST Zero Double-Booking, 6-Role RBAC, 14+ RPCs
+• Developer: Archie S. Boiser`,
+  barbershop: `💈 Liêm Barber Shop — AI Booking & Shop OS [Cross-Platform AI App]
+• Platforms: Flutter 3 (Android, Web, Desktop) + Supabase (PostgreSQL 17, Edge Functions)
+• AI Engine: Dual-Persona Google Gemini (Customer AI Concierge + Executive AI Copilot)
+• Key Tech: Generative UI In-Chat Booking, GiST Zero Double-Booking, 6-Role RBAC, 14+ RPCs
+• Developer: Archie S. Boiser`,
   pnp: `🛡️ PNP-CCACGI — Personnel Registry & Attendance System [Civic Platform]
 • Client: PNP COMMEL Auxiliary Cobra Civic Group Inc. (Camp Capt. Domingo E. Leonor, Davao City)
 • Stack: React 19, TypeScript, Google Cloud Firestore, Firebase Auth, ExcelJS
@@ -1257,7 +1422,8 @@ Architecting complete systems with AI, generative product development, scalable 
 4. Checkpoint — AI Biometric Attendance System (React 19 + Expo Go + ArcFace + FAISS)
 
 More Projects ("See more projects" toggle):
-5. CloudZone POS — Multi-Device Retail System (Flutter + Firestore + SQLite)`,
+5. CloudZone POS — Multi-Device Retail System (Flutter + Firestore + SQLite)
+6. Liêm Barber Shop — AI Booking & Shop OS (Flutter + Supabase + Gemini AI)`,
   stack: `Tech Stack:
 • Frontend: React 19, Next.js 14 (App Router), TypeScript, Tailwind CSS, Vite
 • Mobile: React Native, Expo 57, Flutter 3, Dart, CameraX

@@ -131,6 +131,13 @@ export default function TechStackFitChecker() {
         desc: 'Retail POS built for 100% offline reliability with automatic cloud synchronization when online.',
       })
     }
+    if (selected.some((s) => ['flutter', 'supabase', 'llm', 'sqlite'].includes(s))) {
+      projects.push({
+        name: 'Liêm Barber Shop — AI Booking OS',
+        stack: 'Flutter + Supabase + Gemini AI',
+        desc: 'Cross-platform barbershop platform with Generative UI in-chat booking, Executive AI function calling, and GiST zero double-booking.',
+      })
+    }
     if (selected.some((s) => ['react', 'firestore', 'sqlite'].includes(s))) {
       projects.push({
         name: 'PNP-CCACGI Portal',
