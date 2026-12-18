@@ -1,11 +1,17 @@
 /* ============================================================
-   ARCHIE S. BOISER — PURE MONOCHROME MINIMALIST APP STYLES
+   ARCHIE S. BOISER — APPLE GLASSMORPHISM EDITORIAL CONTAINER
    ============================================================ */
 
 .main-container {
-  max-width: 54rem; /* max-w-4xl */
-  margin-left: auto;
-  margin-right: auto;
-  padding-left: 1.5rem;
-  padding-right: 1.5rem;
+  max-width: 66rem; /* 1056px — generous Apple bento breathing room */
+  margin-inline: auto;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .main-container {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
 }

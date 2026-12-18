@@ -2,7 +2,24 @@ import { useEffect, useRef, useState } from 'react'
 import { sounds } from '../utils/audio'
 
 const TARGET_TEXT = 'generative AI projects.'
-const CHARS = '!<>-_/[]{}—=+*^?#abcdefghijklmnopqrstuvwxyz0123456789'
+const NARROW_CHARS = 'ijlt1!:|/'
+const STANDARD_CHARS = 'AIabcdefgknopqrsuvyz023456789*+?'
+
+const pickScrambleGlyph = (char) => {
+  const pool = /[ijltrI.]/.test(char) ? NARROW_CHARS : STANDARD_CHARS
+  return pool[Math.floor(Math.random() * pool.length)]
+}
+
+const WORD_GROUPS = (() => {
+  const groups = []
+  let cursor = 0
+  for (const word of TARGET_TEXT.split(' ')) {
+    const start = cursor
+    cursor += word.length + 1
+    groups.push({ word, start })
+  }
+  return groups
+})()
 
 export default function ScrambleHeadlineText({ isIntroGliding = false, isIntroDone = true }) {
   const [displayText, setDisplayText] = useState(TARGET_TEXT)
@@ -18,9 +35,7 @@ export default function ScrambleHeadlineText({ isIntroGliding = false, isIntroDo
         const scrambled = textArr
           .map((char) => {
             if (char === ' ') return ' '
-            return Math.random() < 0.75
-              ? CHARS[Math.floor(Math.random() * CHARS.length)]
-              : char
+            return Math.random() < 0.75 ? pickScrambleGlyph(char) : char
           })
           .join('')
 
@@ -59,34 +74,56 @@ export default function ScrambleHeadlineText({ isIntroGliding = false, isIntroDo
       onMouseLeave={() => setIsHovered(false)}
       onPointerEnter={() => setIsHovered(true)}
       onPointerLeave={() => setIsHovered(false)}
-      className="inline-block cursor-pointer font-sans font-extrabold tracking-tight text-gray-950 decoration-gray-300 transition-colors select-none hover:decoration-gray-900 dark:text-white dark:decoration-gray-700 dark:hover:decoration-white"
+      className="inline-block cursor-pointer select-none font-sans font-semibold tracking-[-0.018em] text-[#1d1d1f] transition-colors dark:text-[#f5f5f7]"
       title="Hover over me!"
     >
       {!isIntroDone ? (
         <span className="inline-flex items-baseline">
           <span
             className={`transition-all duration-700 ease-out ${
-              isIntroGliding ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-3'
+              isIntroGliding ? 'translate-x-0 opacity-100' : '-translate-x-3 opacity-0'
             }`}
           >
             generative&nbsp;
           </span>
           <span
             id="hero-ai-target"
-            className="inline-block font-extrabold opacity-0"
+            className="inline-block font-semibold opacity-0"
           >
             AI
           </span>
           <span
             className={`transition-all duration-700 ease-out ${
-              isIntroGliding ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-3'
+              isIntroGliding ? 'translate-x-0 opacity-100' : 'translate-x-3 opacity-0'
             }`}
           >
             &nbsp;projects.
           </span>
         </span>
       ) : (
-        displayText
+        <>
+          <span className="sr-only">{TARGET_TEXT}</span>
+          <span aria-hidden="true">
+            {WORD_GROUPS.map((group, wordIdx) => (
+              <span key={group.start}>
+                {wordIdx > 0 ? ' ' : null}
+                <span className="inline-block whitespace-nowrap">
+                  {group.word.split('').map((targetChar, charIdx) => {
+                    const globalIdx = group.start + charIdx
+                    return (
+                      <span key={globalIdx} className="relative inline-flex justify-center">
+                        <span className="invisible">{targetChar}</span>
+                        <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                          {displayText[globalIdx] ?? targetChar}
+                        </span>
+                      </span>
+                    )
+                  })}
+                </span>
+              </span>
+            ))}
+          </span>
+        </>
       )}
     </span>
   )

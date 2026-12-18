@@ -1,106 +1,117 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { profile } from '../portfolioData'
 import { sounds } from '../utils/audio'
 
+// Preserved Bisdak Easter egg quotes triggered strictly on click (never on hover)
+const GREETINGS = [
+  'hapit na gyud mahurot akong bosit nga token',
+  'pistot, 429 na sad ang rate limit',
+  'gamay nlang token nabilin sa context ataya',
+  'mahalag credits sa OpenAI oy, boshit boshit',
+  'dalia ra mahurot sa token oy, nayati najud ni',
+  'wapa gani nahuman kahuman sa isa ka feature, hurot nang token',
+  'Nag-hallucinate na sad ning yawa nga model',
+  'ataya oy, na-zero na pud akong API key',
+  'sige pa mog generate diha, nayati nani pa-max out na ta',
+  'amigas nalang jud sa kape tawon ang nabilin kesa token',
+  'paspasa mahurot sa giatay nga credits oy',
+  'isa ka adlaw nagpaabot, isa ka prompt-an rasad',
+]
+
 export default function InteractiveAvatar() {
-  const cardRef = useRef(null)
-  const [transform, setTransform] = useState('')
-  const [isHovered, setIsHovered] = useState(false)
-  const [isBouncing, setIsBouncing] = useState(false)
   const [quoteIndex, setQuoteIndex] = useState(0)
+  const [showToast, setShowToast] = useState(false)
+  const [isPressed, setIsPressed] = useState(false)
+  const hideTimerRef = useRef(null)
 
-  // Naturally Varied Bisdak AI Token Expressions (Varied Placement, No Emojis)
-  const greetings = [
-    "hapit na gyud mahurot akong bosit nga token",
-    "pistot, 429 na sad ang rate limit",
-    "gamay nlang token nabilin sa context ataya",
-    "mahalag credits sa OpenAI oy, boshit boshit",
-    "dalia ra mahurot sa token oy, nayati najud ni",
-    "wapa gani nahuman kahuman sa isa ka feature, hurot nang token",
-    "Nag-hallucinate na sad ning yawa nga model",
-    "ataya oy, na-zero na pud akong API key",
-    "sige pa mog generate diha, nayati nani pa-max out na ta",
-    "amigas nalang jud sa kape tawon ang nabilin kesa token",
-    "paspasa mahurot sa giatay nga credits oy",
-    "isa ka adlaw nagpaabot, isa ka prompt-an rasad",
-  ]
+  useEffect(() => {
+    return () => {
+      if (hideTimerRef.current) clearTimeout(hideTimerRef.current)
+    }
+  }, [])
 
-  const handleMouseMove = (e) => {
-    if (!cardRef.current) return
-    if (typeof window !== 'undefined' && !window.matchMedia('(hover: hover)').matches) return
-
-    const rect = cardRef.current.getBoundingClientRect()
-    const x = e.clientX - rect.left
-    const y = e.clientY - rect.top
-
-    const centerX = rect.width / 2
-    const centerY = rect.height / 2
-    const rotateX = ((y - centerY) / centerY) * -10
-    const rotateY = ((x - centerX) / centerX) * 10
-
-    setTransform(`perspective(600px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.04, 1.04, 1.04)`)
-  }
-
-  const handleMouseEnter = () => {
-    setIsHovered(true)
-    sounds.play('tick')
-  }
-
-  const handleMouseLeave = () => {
-    setIsHovered(false)
-    setTransform('')
-  }
-
-  const handleClick = () => {
+  const handlePortraitClick = () => {
     sounds.play('chime')
-    setIsBouncing(true)
-    setQuoteIndex((prev) => (prev + 1) % greetings.length)
-    setTimeout(() => setIsBouncing(false), 500)
+    setIsPressed(true)
+    setTimeout(() => setIsPressed(false), 260)
+
+    setQuoteIndex((prev) => (prev + 1) % GREETINGS.length)
+    setShowToast(true)
+    if (hideTimerRef.current) clearTimeout(hideTimerRef.current)
+    hideTimerRef.current = setTimeout(() => {
+      setShowToast(false)
+    }, 2600)
   }
 
   return (
-    <div className="relative inline-block">
-      {/* ── Interactive Floating Bisdak Speech Bubble ── */}
-      <div
-        className={`pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-xl border border-gray-200 bg-white/95 px-3 py-1 font-mono text-[11px] font-semibold text-gray-900 shadow-lg backdrop-blur-md transition-all duration-200 dark:border-gray-700 dark:bg-[#18181f]/95 dark:text-white ${
-          isHovered || isBouncing
-            ? 'opacity-100 translate-y-0 scale-100'
-            : 'opacity-0 translate-y-2 scale-90'
-        }`}
-      >
-        <span>{greetings[quoteIndex]}</span>
-        {/* Little Arrow */}
-        <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 h-2 w-2 rotate-45 border-r border-b border-gray-200 bg-white dark:border-gray-700 dark:bg-[#18181f]" />
-      </div>
+    <div className="relative mx-auto w-full max-w-[340px] lg:ml-auto lg:mr-0">
+      {/* ── iOS 26 Liquid Glass Executive Founder Portrait Card ── */}
+      <div className="apple-glass relative aspect-[4/5] w-full overflow-hidden rounded-[32px] p-2 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.22)] dark:shadow-[0_28px_70px_-20px_rgba(0,0,0,0.85)]">
+        <div className="relative h-full w-full overflow-hidden rounded-[24px] bg-[#1a1a1d]">
+          {/* Discreet Click-Only Easter Egg Toast */}
+          <div
+            aria-live="polite"
+            className={`pointer-events-none absolute inset-x-3.5 top-3.5 z-20 rounded-2xl border border-white/20 bg-black/55 px-3.5 py-2 text-center text-[11.5px] font-medium text-white backdrop-blur-2xl shadow-lg transition-all duration-300 ${
+              showToast ? 'translate-y-0 scale-100 opacity-100' : '-translate-y-2 scale-95 opacity-0'
+            }`}
+          >
+            {GREETINGS[quoteIndex]}
+          </div>
 
-      {/* ── 3D Interactive Portrait Card ── */}
-      <div
-        ref={cardRef}
-        onClick={handleClick}
-        onMouseMove={handleMouseMove}
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
-        style={{
-          transform,
-          transition: isHovered ? 'transform 0.1s ease-out' : 'transform 0.3s cubic-bezier(0.2, 0, 0, 1)',
-        }}
-        className={`group relative cursor-pointer overflow-hidden rounded-2xl border-2 border-gray-300 bg-white shadow-md transition-all duration-200 dark:border-gray-700 dark:bg-[#121318] ${
-          isBouncing ? 'animate-bounce' : ''
-        }`}
-        title="I-click ko bai!"
-      >
-        <img
-          src={profile.avatar}
-          alt={profile.name}
-          width={96}
-          height={96}
-          decoding="async"
-          fetchPriority="high"
-          className="h-20 w-20 sm:h-24 sm:w-24 object-cover object-top transition-transform duration-300 group-hover:scale-108"
-        />
+          {/* Clickable Executive Portrait Image */}
+          <button
+            type="button"
+            onClick={handlePortraitClick}
+            className={`group relative block h-full w-full cursor-pointer overflow-hidden focus:outline-none ${
+              isPressed ? 'scale-[0.99]' : ''
+            }`}
+            aria-label={`${profile.name} executive studio portrait`}
+          >
+            <img
+              src={profile.avatar}
+              alt={profile.name}
+              width={800}
+              height={1000}
+              decoding="async"
+              fetchPriority="high"
+              className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.025]"
+            />
 
-        {/* Glossy Sheen Overlay */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-white/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+            {/* Soft dark scrim strictly behind floating glass caption pill */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/75 via-black/25 to-transparent"
+            />
+          </button>
+
+          {/* Floating Liquid Glass Identity & Direct Hire Overlay */}
+          <div className="absolute inset-x-3 bottom-3 z-10 flex items-center justify-between gap-2.5 rounded-[18px] border border-white/22 bg-black/38 px-3.5 py-2.5 text-white backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_10px_28px_-8px_rgba(0,0,0,0.45)]">
+            <div className="min-w-0">
+              <div className="truncate text-[13.5px] font-semibold tracking-[-0.015em] leading-tight text-white">
+                {profile.name}
+              </div>
+              <div className="mt-0.5 truncate text-[11.5px] text-white/75">
+                Full-Stack &amp; AI Engineer
+              </div>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-white/90">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#34c759] shadow-[0_0_8px_rgba(52,199,89,0.8)]" />
+                Open
+              </span>
+              <a
+                href={`https://mail.google.com/mail/?view=cm&fs=1&to=${profile.email}`}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => sounds.play('press')}
+                className="rounded-full border border-white/25 bg-white/15 px-3 py-1 text-[11.5px] font-medium text-white transition-colors hover:bg-white hover:text-[#111113]"
+              >
+                Email ↗
+              </a>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   )

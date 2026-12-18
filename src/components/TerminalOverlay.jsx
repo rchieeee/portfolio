@@ -84,53 +84,64 @@ export default function TerminalOverlay({ isOpen, onClose, onLaunchGame, onRepla
     <div
       role="dialog"
       aria-modal="true"
+      aria-label="Interactive Developer Terminal"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
     >
-      {/* Blurred Backdrop */}
+      {/* Frosted Dimmed Backdrop */}
       <div
-        className="fixed inset-0 bg-black/70 backdrop-blur-md transition-opacity"
+        className="fixed inset-0 bg-black/55 backdrop-blur-md transition-opacity"
         onClick={onClose}
       />
 
-      {/* Terminal Window Frame (Mobile Responsive max-h) */}
-      <div className="relative z-10 flex h-[480px] max-h-[85vh] w-full max-w-2xl flex-col rounded-2xl border border-gray-800 bg-[#09090b] p-4 text-gray-200 shadow-2xl">
-        {/* Top bar */}
-        <div className="flex items-center justify-between border-b border-gray-800 pb-3">
+      {/* macOS Frosted Obsidian Glass Sheet */}
+      <div className="relative z-10 flex h-[480px] max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-[26px] border border-white/14 bg-[#0c0c10]/86 p-5 text-[#f5f5f7] backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_25px_60px_-15px_rgba(0,0,0,0.8)]">
+        {/* Top Chrome Bar */}
+        <div className="flex items-center justify-between border-b border-white/10 pb-3.5">
           <div className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-white/40 cursor-pointer hover:bg-white" onClick={onClose} />
-            <span className="ml-2 font-mono text-xs text-gray-400">
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close terminal"
+              title="Close terminal (Esc)"
+              className="h-3 w-3 cursor-pointer rounded-full bg-[#ff5f57]/85 transition-opacity hover:opacity-100"
+            />
+            <span className="h-3 w-3 rounded-full bg-white/15" />
+            <span className="h-3 w-3 rounded-full bg-white/15" />
+            <span className="ml-2 font-mono text-xs text-white/55">
               archie@lupon-davao: ~ (cli)
             </span>
           </div>
 
-          <div className="flex items-center gap-3 font-mono text-[11px] text-gray-500">
+          <div className="flex items-center gap-2.5 text-[11px] text-white/50">
             <button
               type="button"
               onClick={() => {
                 sounds.play('chime')
                 onLaunchGame?.()
               }}
-              className="rounded border border-emerald-800 bg-emerald-950/60 px-2 py-0.5 text-emerald-400 hover:bg-emerald-900/60 hover:text-emerald-300"
+              className="cursor-pointer rounded-full border border-white/12 bg-white/[0.07] px-2.5 py-0.5 font-medium text-[#34c759] transition-colors hover:bg-white/[0.13]"
             >
-              ▶ play arcade
+              ▶ Play Arcade
             </button>
-            <span>Esc to close</span>
+            <kbd className="rounded-md border border-white/10 bg-white/[0.05] px-1.5 py-0.5 font-mono text-[10px] text-white/55">
+              Esc
+            </kbd>
           </div>
         </div>
 
         {/* Console Log Area */}
-        <div className="flex-1 overflow-y-auto py-3 font-mono text-[12.5px] leading-relaxed">
+        <div className="flex-1 overflow-y-auto py-3.5 font-mono text-[12.5px] leading-relaxed">
           {history.map((item, i) => (
             <div
               key={i}
               className={`mb-2 whitespace-pre-wrap ${
                 item.type === 'user'
-                  ? 'font-bold text-white'
+                  ? 'font-semibold text-white'
                   : item.type === 'error'
-                  ? 'text-gray-400 italic'
+                  ? 'italic text-white/55'
                   : item.type === 'system'
-                  ? 'text-gray-500'
-                  : 'text-gray-300'
+                  ? 'text-white/50'
+                  : 'text-white/85'
               }`}
             >
               {item.text}
@@ -140,8 +151,8 @@ export default function TerminalOverlay({ isOpen, onClose, onLaunchGame, onRepla
         </div>
 
         {/* Input Prompt Row */}
-        <form onSubmit={handleCommand} className="flex items-center gap-2 border-t border-gray-800 pt-3">
-          <span className="font-mono text-xs font-bold text-white">
+        <form onSubmit={handleCommand} className="flex items-center gap-2 border-t border-white/10 pt-3.5">
+          <span className="font-mono text-xs font-semibold text-[#f5f5f7]">
             visitor@archie:~$
           </span>
           <input
@@ -150,7 +161,7 @@ export default function TerminalOverlay({ isOpen, onClose, onLaunchGame, onRepla
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Type play, help, projects, stack..."
-            className="flex-1 bg-transparent font-mono text-xs text-white placeholder:text-gray-600 focus:outline-none"
+            className="flex-1 bg-transparent font-mono text-xs text-white placeholder:text-white/35 focus:outline-none"
             autoComplete="off"
             autoCapitalize="off"
             spellCheck="false"

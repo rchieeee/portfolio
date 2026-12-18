@@ -80,13 +80,15 @@ export async function fetchRemoteLeaderboard() {
     if (!data || typeof data !== 'object') return null
 
     // Firebase returns an object with keys: { [key]: { name, wins, diff, updatedAt } }
-    const list = Object.entries(data).map(([key, val]) => ({
-      id: key,
-      name: val.name || 'Anonymous',
-      wins: typeof val.wins === 'number' ? val.wins : parseInt(val.wins, 10) || 0,
-      diff: val.diff || 'Balanced',
-      updatedAt: val.updatedAt || 0,
-    }))
+    const list = Object.entries(data)
+      .filter(([key]) => !key.startsWith('__'))
+      .map(([key, val]) => ({
+        id: key,
+        name: val.name || 'Anonymous',
+        wins: typeof val.wins === 'number' ? val.wins : parseInt(val.wins, 10) || 0,
+        diff: val.diff || 'Balanced',
+        updatedAt: val.updatedAt || 0,
+      }))
 
     // Save to local cache
     try {

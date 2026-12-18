@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { profile, socials } from '../portfolioData'
 import { sounds } from '../utils/audio'
+import ScrollTypeText from './ScrollTypeText'
 
-export default function ContactSection() {
+export default function ContactSection({ onStartTour }) {
   const [copied, setCopied] = useState(false)
   const [manilaTime, setManilaTime] = useState('')
+  const [gcashCopied, setGcashCopied] = useState(false)
 
   useEffect(() => {
     const update = () => {
@@ -22,8 +24,6 @@ export default function ContactSection() {
     const timer = setInterval(update, 1000)
     return () => clearInterval(timer)
   }, [])
-
-  const [gcashCopied, setGcashCopied] = useState(false)
 
   const handleCopyGcash = () => {
     try {
@@ -49,101 +49,105 @@ export default function ContactSection() {
   }
 
   return (
-    <section id="contact" className="pt-6 pb-20 sm:pt-10">
-      <div className="rounded-3xl border border-gray-200 bg-white p-8 shadow-2xs sm:p-12 dark:border-gray-800 dark:bg-[#121216]">
-        <div className="max-w-2xl">
-          <span className="font-mono text-xs uppercase tracking-wider text-gray-500 dark:text-gray-400">
-            get in touch
-          </span>
-          <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-gray-950 sm:text-4xl dark:text-white">
-            let&apos;s build something great together.
-          </h2>
-          <p className="mt-3 text-base leading-relaxed text-gray-600 dark:text-gray-300">
-            Whether you need a full-stack web application, an automated AI workflow, or an experienced developer to join your team—my inbox is always open.
-          </p>
+    <section
+      id="contact"
+      className="border-t border-black/[0.08] pt-16 pb-16 sm:pt-24 dark:border-white/[0.1]"
+    >
+      <div className="max-w-2xl">
+        <span className="apple-eyebrow block">
+          contact
+        </span>
+        <h2 className="mt-2 text-[clamp(1.85rem,4vw,2.75rem)] font-semibold tracking-[-0.036em] leading-[1.05] text-[#1d1d1f] dark:text-[#f5f5f7]">
+          <ScrollTypeText text="let's build something remarkable." />
+        </h2>
+        <p className="mt-3.5 text-[16px] leading-[1.55] text-[#6e6e73] dark:text-[#a1a1a6]">
+          Available for freelance builds, product engineering contracts, and remote full-stack roles. Share what you&apos;re building — I usually reply within 2 hours.
+        </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <a
-              href={`https://mail.google.com/mail/?view=cm&fs=1&to=${profile.email}`}
-              target="_blank"
-              rel="noreferrer"
-              onClick={() => sounds.play('press')}
-              className="inline-flex items-center gap-2 rounded-xl bg-gray-900 px-6 py-3.5 font-mono text-xs font-semibold text-white shadow-sm hover:bg-gray-800 dark:bg-white dark:text-gray-950 dark:hover:bg-gray-200"
-            >
-              <span>send an email (Gmail) ↗</span>
-            </a>
+        <div className="mt-8 flex flex-wrap items-center gap-2.5 sm:gap-3">
+          <a
+            href={`https://mail.google.com/mail/?view=cm&fs=1&to=${profile.email}`}
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => sounds.play('press')}
+            className="apple-pill-primary inline-flex items-center gap-2 px-6 py-3 text-[13.5px] sm:py-3.5 sm:text-[14px]"
+          >
+            <span>start a project ↗</span>
+          </a>
 
-            <a
-              href={profile.cvUrl}
-              target="_blank"
-              rel="noreferrer"
-              onClick={() => sounds.play('press')}
-              className="inline-flex items-center gap-2 rounded-xl border border-gray-300 bg-white px-5 py-3.5 font-mono text-xs font-semibold text-gray-900 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700"
-              title="View Archie's CV on Google Docs"
-            >
-              <span>view CV / resume ↗</span>
-            </a>
+          <a
+            href={profile.cvUrl}
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => sounds.play('press')}
+            className="apple-pill-secondary inline-flex items-center gap-2 px-5 py-3 text-[13.5px] sm:py-3.5 sm:text-[14px]"
+            title="View Archie's CV on Google Docs"
+          >
+            <span>resume ↗</span>
+          </a>
 
-            <button
-              type="button"
-              onClick={handleCopyEmail}
-              className="inline-flex items-center gap-2 rounded-xl border border-gray-300 bg-white px-5 py-3.5 font-mono text-xs font-semibold text-gray-900 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700 cursor-pointer"
-            >
-              <span>{copied ? '✓ Email Copied' : 'copy email address'}</span>
-            </button>
+          <button
+            type="button"
+            onClick={handleCopyEmail}
+            className="apple-pill-secondary inline-flex items-center gap-2 px-5 py-3 text-[13.5px] sm:py-3.5 sm:text-[14px] cursor-pointer"
+          >
+            <span>{copied ? 'email copied ✓' : 'copy email'}</span>
+          </button>
 
-            <button
-              type="button"
-              onClick={handleCopyGcash}
-              className="inline-flex items-center gap-2 rounded-xl border border-gray-300 bg-white px-5 py-3.5 font-mono text-xs font-semibold text-gray-900 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700 cursor-pointer"
-              title="Copy GCash Number: +639635272862"
-            >
-              <span>{gcashCopied ? '✓ GCash Copied (+639635272862)' : '☕ Pang-Token Fund (GCash)'}</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={handleCopyGcash}
+            className="apple-pill-secondary inline-flex items-center gap-2 px-5 py-3 text-[13.5px] sm:py-3.5 sm:text-[14px] cursor-pointer"
+            title="Copy GCash Number: +639635272862"
+          >
+            <span>{gcashCopied ? 'GCash copied (+639635272862)' : 'token fund'}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Minimal 1-Line Monochrome Apple Footer */}
+      <div className="mt-16 flex flex-col gap-4 border-t border-black/[0.08] pt-7 sm:flex-row sm:items-center sm:justify-between dark:border-white/[0.1]">
+        <div className="text-[12.5px] font-medium text-[#86868b] tabular-nums dark:text-[#6e6e73]">
+          © {new Date().getFullYear()} {profile.name} · Davao, PH · {manilaTime || '12:00:00'} UTC+8
         </div>
 
-        {/* Subtle Bottom Footer */}
-        <div className="mt-16 flex flex-col gap-6 border-t border-gray-200 pt-8 sm:flex-row sm:items-center sm:justify-between dark:border-gray-800">
-          <div className="space-y-1">
-            <div className="text-sm font-medium text-gray-900 dark:text-gray-100">
-              Did you have fun? Feel free to reach out at{' '}
+        <div className="flex flex-wrap items-center gap-5 text-[13px] font-medium">
+          <div className="flex flex-wrap items-center gap-4 text-[#6e6e73] dark:text-[#a1a1a6]">
+            {socials.map((s) => (
               <a
-                href={`https://mail.google.com/mail/?view=cm&fs=1&to=${profile.email}`}
+                key={s.label}
+                href={s.url}
                 target="_blank"
                 rel="noreferrer"
-                className="font-mono text-gray-950 underline underline-offset-4 hover:opacity-75 dark:text-white"
+                className="transition-colors hover:text-[#1d1d1f] dark:hover:text-[#f5f5f7]"
               >
-                {profile.email}
+                {s.label}
               </a>
-            </div>
-            <div className="font-mono text-xs text-gray-400 dark:text-gray-500">
-              © {new Date().getFullYear()} {profile.name} · Lupon, Davao Oriental · {manilaTime} (UTC+8) · All rights reserved.
-            </div>
+            ))}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between sm:justify-end gap-4 sm:gap-6">
-            <div className="flex flex-wrap items-center gap-3.5 font-mono text-xs text-gray-500 dark:text-gray-400">
-              {socials.map((s) => (
-                <a
-                  key={s.label}
-                  href={s.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="hover:text-gray-950 hover:underline dark:hover:text-white"
-                >
-                  {s.label}
-                </a>
-              ))}
-            </div>
+          <div className="flex items-center gap-4">
+            {onStartTour && (
+              <button
+                type="button"
+                onClick={() => {
+                  sounds.play('tick')
+                  onStartTour()
+                }}
+                className="text-[#6e6e73] hover:text-[#1d1d1f] dark:text-[#a1a1a6] dark:hover:text-[#f5f5f7] cursor-pointer"
+                title="Replay guided portfolio tour"
+              >
+                take tour
+              </button>
+            )}
 
             <button
               type="button"
               onClick={scrollToTop}
-              className="font-mono text-xs text-gray-400 hover:text-gray-950 dark:hover:text-white cursor-pointer"
+              className="text-[#6e6e73] hover:text-[#1d1d1f] dark:text-[#a1a1a6] dark:hover:text-[#f5f5f7] cursor-pointer"
               title="Back to top"
             >
-              ↑ Top
+              top ↑
             </button>
           </div>
         </div>

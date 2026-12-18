@@ -1,116 +1,185 @@
 import { keyMetrics, profile, socials } from '../portfolioData'
 import { sounds } from '../utils/audio'
-import InteractiveAvatar from './InteractiveAvatar'
+import { PORTRAIT_SMOOTH_MASK_URI, PORTRAIT_STIPPLE_OVERLAY_URI } from '../utils/pixelFadeMask'
+import KineticTypeText from './KineticTypeText'
 import ScrambleHeadlineText from './ScrambleHeadlineText'
-import SpotlightCard from './SpotlightCard'
 
-export default function Hero({ onOpenTerminal, isIntroGliding = false, isIntroDone = true }) {
+const HERO_BIO =
+  'zupp... archie here — a full-stack developer and generative AI builder from the Philippines. I love turning wild ideas into fast, responsive web apps and building smart AI tools that actually get things done.'
+
+export default function Hero({
+  isIntroGliding = false,
+  isIntroDone = true,
+  isPortfolioReady = true,
+  entranceKey = 0,
+}) {
+  const minimalSocials = socials.filter((s) => s.label !== 'Facebook')
+  const kinetic = isPortfolioReady && entranceKey > 0
+
   return (
-    <section id="top" className="relative pt-12 pb-16 sm:pt-20 sm:pb-24">
-      {/* ── Interactive 3D Avatar & Clean Location Status ── */}
-      <div className="reveal d1 relative z-10 mb-6 flex items-center gap-4">
-        <InteractiveAvatar />
-        <div className="space-y-0.5">
-          <div className="flex items-center gap-2 font-mono text-xs text-gray-500 dark:text-gray-400">
-            <span className="text-gray-300 dark:text-gray-700">|</span>
-            <span>{profile.location} · UTC+8</span>
+    <section id="top" className="relative pt-8 pb-14 sm:pt-16 sm:pb-24">
+      <div className="grid grid-cols-1 gap-6 sm:gap-8 lg:grid-cols-12 lg:items-end lg:gap-10">
+        {/* ── Portrait Column (Mobile-First Centered on top, Desktop Right Column) ── */}
+        <div
+          key={kinetic ? `portrait-${entranceKey}` : 'portrait-static'}
+          className={`order-1 relative z-10 lg:order-2 lg:col-span-4 ${
+            kinetic ? 'kinetic-enter kinetic-d1' : 'reveal d1'
+          }`}
+        >
+          <div
+            style={{
+              maskImage: PORTRAIT_SMOOTH_MASK_URI,
+              WebkitMaskImage: PORTRAIT_SMOOTH_MASK_URI,
+              maskSize: '100% 100%',
+              WebkitMaskSize: '100% 100%',
+              maskRepeat: 'no-repeat',
+              WebkitMaskRepeat: 'no-repeat',
+            }}
+            className="pointer-events-none relative select-none mx-auto aspect-[4/5] w-[225px] sm:w-[270px] lg:ml-auto lg:mr-0 lg:w-full lg:max-w-[345px]"
+          >
+            <img
+              src="/profile_picture/portrait_light.webp"
+              alt={profile.name}
+              width={800}
+              height={1000}
+              decoding="async"
+              fetchPriority="high"
+              className="h-full w-full object-cover object-top dark:hidden"
+            />
+            <img
+              src="/profile_picture/portrait_dark.webp"
+              alt={profile.name}
+              width={800}
+              height={1000}
+              decoding="async"
+              fetchPriority="high"
+              className="hidden h-full w-full object-cover object-top dark:block"
+            />
+            {/* Whisper-subtle micro-stipple texture along lower fade transition */}
+            <div
+              aria-hidden="true"
+              style={{
+                backgroundImage: PORTRAIT_STIPPLE_OVERLAY_URI,
+                maskImage: 'linear-gradient(to bottom, transparent 48%, rgba(0,0,0,0.45) 75%, transparent 100%)',
+                WebkitMaskImage:
+                  'linear-gradient(to bottom, transparent 48%, rgba(0,0,0,0.45) 75%, transparent 100%)',
+              }}
+              className="pointer-events-none absolute inset-0 opacity-60 dark:invert"
+            />
           </div>
-          <div className="font-mono text-xs text-gray-400 dark:text-gray-500">
-            {profile.role}
+        </div>
+
+        {/* ── Text & Pitch Column (Mobile Below Portrait & Centered, Desktop Left Column) ── */}
+        <div className="order-2 text-center lg:order-1 lg:col-span-8 lg:text-left">
+          {/* Tier 1: Primary Apple Display Identity */}
+          <div
+            key={kinetic ? `lockup-${entranceKey}` : 'lockup-static'}
+            className={`relative z-10 ${kinetic ? 'kinetic-enter kinetic-d1' : 'reveal d1'}`}
+          >
+            <h1 className="font-sans text-[clamp(2.25rem,4.5vw,3.65rem)] font-semibold leading-[1.06] tracking-[-0.028em] text-[#1d1d1f] dark:text-[#f5f5f7]">
+              {profile.name}
+            </h1>
+          </div>
+
+          {/* Tier 2: Subordinate Two-Tone Keynote Statement */}
+          <div className={`relative z-10 mt-3 ${kinetic ? 'kinetic-enter kinetic-d2' : 'reveal d2'}`}>
+            <p className="font-sans text-[clamp(1.2rem,2.1vw,1.72rem)] font-medium leading-[1.32] tracking-[-0.018em] text-[#6e6e73] dark:text-[#86868b]">
+              building cool web apps &amp;{' '}
+              <ScrambleHeadlineText isIntroGliding={isIntroGliding} isIntroDone={isIntroDone} />
+            </p>
+          </div>
+
+          {/* Tier 3: Airy Apple HIG Editorial Bio */}
+          <p className="relative z-10 mx-auto mt-6 max-w-[34.5rem] font-sans text-[15.5px] font-normal leading-[1.68] tracking-[-0.004em] text-[#6e6e73] sm:text-[17px] lg:mx-0 dark:text-[#a1a1a6]">
+            <KineticTypeText
+              key={kinetic ? `bio-${entranceKey}` : 'bio-idle'}
+              text={HERO_BIO}
+              active={kinetic}
+              delayMs={220}
+              speedMs={18}
+              charsPerTick={2}
+            />
+          </p>
+
+          {/* Responsive Obsidian Primary + Liquid Glass Secondary CTAs */}
+          <div
+            key={kinetic ? `cta-${entranceKey}` : 'cta-static'}
+            className={`relative z-10 mt-8 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 lg:justify-start ${
+              kinetic ? 'kinetic-enter kinetic-d3' : 'reveal d4'
+            }`}
+          >
+            <a
+              href="#projects"
+              onClick={() => sounds.play('press')}
+              className="apple-pill-primary inline-flex items-center gap-2 px-5 py-3 text-[13.5px] sm:px-6 sm:text-[14px]"
+            >
+              <span>explore work</span>
+              <svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none">
+                <path d="M8 3v10M3 8l5 5 5-5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </a>
+
+            <a
+              href="#contact"
+              onClick={() => sounds.play('tick')}
+              className="apple-pill-secondary inline-flex items-center gap-1.5 px-4.5 py-3 text-[13.5px] sm:px-5 sm:text-[14px]"
+            >
+              <span>start a project ↗</span>
+            </a>
+          </div>
+
+          {/* Minimal Monochrome Social Strip */}
+          <div
+            key={kinetic ? `socials-${entranceKey}` : 'socials-static'}
+            className={`relative z-10 mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] font-medium lg:justify-start ${
+              kinetic ? 'kinetic-enter kinetic-d4' : 'reveal d5'
+            }`}
+          >
+            {minimalSocials.map((s) => (
+              <a
+                key={s.label}
+                href={s.url}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => sounds.play('tick')}
+                className="inline-flex items-center gap-1 text-[#6e6e73] transition-colors hover:text-[#1d1d1f] dark:text-[#a1a1a6] dark:hover:text-[#f5f5f7]"
+              >
+                <span>{s.label === 'CV' ? 'Resume/CV' : s.label}</span>
+                <span className="text-[11px] opacity-65">↗</span>
+              </a>
+            ))}
           </div>
         </div>
       </div>
 
-      {/* Main Headline (Moves ONLY while hovering, 100% static when not hovered) */}
-      <div className="reveal d2 relative z-10 max-w-3xl">
-        <h1 className="text-3xl font-extrabold tracking-tight text-gray-950 sm:text-5xl sm:leading-[1.15] dark:text-white">
-          building cool web apps &amp; <ScrambleHeadlineText isIntroGliding={isIntroGliding} isIntroDone={isIntroDone} />
-        </h1>
-      </div>
-
-      {/* Engaging & Entertaining Bio */}
-      <div className="reveal d3 relative z-10 mt-6 max-w-2xl space-y-3">
-        <p className="text-base leading-relaxed text-gray-600 sm:text-lg dark:text-gray-300">
-          wazzupp... i&apos;m <b className="text-gray-950 dark:text-white">{profile.name}</b> — a full-stack developer and generative AI builder from the Philippines. I love turning wild ideas into fast, responsive web apps and building smart AI tools that actually get things done.
-        </p>
-        <p className="text-sm leading-relaxed text-gray-500 dark:text-gray-400">
-          When I&apos;m not writing code with React, Node, or Python, you&apos;ll find me experimenting with generative models, tweaking UI details, or exploring new tech. Feel free to check out my work below, test the interactive code inspector, or open the{' '}
-          <button
-            type="button"
-            onClick={() => {
-              sounds.play('chime')
-              onOpenTerminal()
-            }}
-            className="inline font-mono font-semibold text-gray-950 underline underline-offset-4 hover:opacity-75 dark:text-white cursor-pointer"
-          >
-            $ terminal (⌘K)
-          </button>{' '}
-          to play around!
-        </p>
-      </div>
-
-      {/* Action Buttons & CLI Trigger */}
-      <div className="reveal d4 relative z-10 mt-8 flex flex-wrap items-center gap-3">
-        <a
-          href="#projects"
-          onClick={() => sounds.play('press')}
-          className="inline-flex items-center gap-2 rounded-xl bg-gray-900 px-5 py-3 font-mono text-[13px] font-medium text-white shadow-sm hover:bg-gray-800 dark:bg-white dark:text-gray-950 dark:hover:bg-gray-200 active:scale-95"
-        >
-          <span>explore projects</span>
-          <svg className="h-4 w-4" viewBox="0 0 16 16" fill="none">
-            <path d="M8 3v10M3 8l5 5 5-5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </a>
-
-        <button
-          type="button"
-          onClick={() => {
-            sounds.play('chime')
-            onOpenTerminal()
-          }}
-          className="inline-flex items-center gap-2 rounded-xl border border-gray-300 bg-white/90 px-5 py-3 font-mono text-[13px] font-medium text-gray-900 shadow-2xs hover:bg-gray-50 dark:border-gray-700 dark:bg-[#141418]/90 dark:text-white dark:hover:bg-gray-800 backdrop-blur-md active:scale-95"
-        >
-          <span className="font-bold text-gray-950 dark:text-white">$</span>
-          <span>Open Interactive CLI</span>
-        </button>
-      </div>
-
-      {/* Clean Editorial Links */}
-      <div className="reveal d5 relative z-10 mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs text-gray-500 dark:text-gray-400">
-        <span className="text-gray-400 dark:text-gray-600">connect /</span>
-        {socials.map((s) => (
-          <a
-            key={s.label}
-            href={s.url}
-            target="_blank"
-            rel="noreferrer"
-            onClick={() => sounds.play('tick')}
-            className="inline-flex items-center gap-1 text-gray-600 hover:text-gray-950 underline underline-offset-4 decoration-gray-300 dark:text-gray-400 dark:hover:text-white dark:decoration-gray-700 hover:decoration-current"
-          >
-            <span>{s.label.toLowerCase()}</span>
-            <span className="text-[10px] text-gray-400 dark:text-gray-500">↗</span>
-          </a>
-        ))}
-      </div>
-
-      {/* Key Metrics Grid (With 3D Spotlight Cards) */}
-      <div className="reveal d5 relative z-10 mt-12 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-        {keyMetrics.map((metric, idx) => (
-          <SpotlightCard
-            key={idx}
-            className="p-4"
-          >
-            <div className="text-xl font-bold tracking-tight text-gray-950 sm:text-2xl dark:text-white">
-              {metric.value}
+      {/* ── Clean Inline Editorial Proof Strip ── */}
+      <div className="relative z-10 mt-12 border-t border-black/[0.08] pt-8 sm:mt-14 dark:border-white/[0.1]">
+        <div className="grid grid-cols-2 gap-6 sm:grid-cols-4 sm:gap-8">
+          {keyMetrics.map((metric, idx) => (
+            <div
+              key={kinetic ? `${metric.label}-${entranceKey}` : metric.label}
+              className={`space-y-1 text-center sm:text-left ${
+                kinetic
+                  ? idx === 0
+                    ? 'kinetic-enter kinetic-d4'
+                    : idx < 3
+                    ? 'kinetic-enter kinetic-d5'
+                    : 'kinetic-enter kinetic-d6'
+                  : 'reveal d5'
+              }`}
+            >
+              <div className="text-[clamp(1.65rem,3vw,2.15rem)] font-semibold tracking-[-0.035em] text-[#1d1d1f] tabular-nums dark:text-[#f5f5f7]">
+                {metric.value}
+              </div>
+              <div className="text-[13px] font-medium text-[#1d1d1f] dark:text-[#f5f5f7]">
+                {metric.label}
+              </div>
+              <div className="text-[12px] text-[#86868b] dark:text-[#6e6e73]">
+                {metric.detail}
+              </div>
             </div>
-            <div className="mt-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
-              {metric.label}
-            </div>
-            <div className="mt-0.5 text-[11px] text-gray-500 dark:text-gray-400">
-              {metric.detail}
-            </div>
-          </SpotlightCard>
-        ))}
+          ))}
+        </div>
       </div>
     </section>
   )

@@ -4,19 +4,19 @@ import { sounds } from '../utils/audio'
 
 const PRESETS = [
   {
-    label: 'Full-Stack Web App',
+    label: 'Web App',
     techs: ['react', 'nextjs', 'tailwind', 'supabase', 'realtime'],
   },
   {
-    label: 'Offline-First Mobile App',
+    label: 'Mobile POS',
     techs: ['flutter', 'sqlite', 'firestore', 'realtime'],
   },
   {
-    label: 'Secure Financial Portal',
+    label: 'Fintech',
     techs: ['nextjs', 'react', 'supabase', 'realtime', 'node'],
   },
   {
-    label: 'AI & Biometrics System',
+    label: 'AI Vision',
     techs: ['react-native', 'python', 'arcface', 'faiss', 'antispoof'],
   },
 ]
@@ -97,16 +97,13 @@ export default function TechStackFitChecker() {
     if (count === 0) {
       return {
         score: 0,
-        status: 'Select Your Stack',
-        color: 'text-gray-400 dark:text-gray-500',
-        borderColor: 'border-gray-200 dark:border-gray-800',
+        status: 'Select Stack',
         summary:
-          'Click any technologies above or choose a quick preset to see how my hands-on production experience matches your project.',
+          'Pick technologies above or select a preset to verify shipped production proof.',
         verifiedProjects: [],
       }
     }
 
-    // High compatibility benchmark since all items represent Archie's core production stack
     const score = Math.min(94 + Math.round((count / 16) * 6), 100)
 
     const projects = []
@@ -114,71 +111,69 @@ export default function TechStackFitChecker() {
       projects.push({
         name: 'KABAN Treasury System',
         stack: 'Next.js 14 + Supabase + 3FA',
-        desc: 'Enterprise treasury portal with multi-factor authentication, row-level security, and audit trails.',
+        desc: 'Council treasury platform with 3FA security, RLS, and offline-first sync.',
       })
     }
     if (selected.some((s) => ['nextjs', 'react', 'supabase', 'tailwind', 'realtime'].includes(s))) {
       projects.push({
         name: "Norberto's Pickle Kitchen",
         stack: 'Next.js + Supabase + PWA + POS',
-        desc: 'Commercial indoor pickleball club booking PWA, dynamic court scheduler, 5-role RBAC, and unified POS register.',
+        desc: 'Commercial pickleball booking PWA, 3-court matrix, 5-role RBAC, and POS.',
       })
     }
     if (selected.some((s) => ['flutter', 'sqlite', 'firestore'].includes(s))) {
       projects.push({
         name: 'CloudZone POS',
         stack: 'Flutter + SQLite + Firestore',
-        desc: 'Retail POS built for 100% offline reliability with automatic cloud synchronization when online.',
+        desc: 'Multi-cashier retail POS with <1ms local SQLite and bidirectional stream sync.',
       })
     }
     if (selected.some((s) => ['flutter', 'supabase', 'llm', 'sqlite'].includes(s))) {
       projects.push({
         name: 'Liêm Barber Shop — AI Booking OS',
         stack: 'Flutter + Supabase + Gemini AI',
-        desc: 'Cross-platform barbershop platform with Generative UI in-chat booking, Executive AI function calling, and GiST zero double-booking.',
+        desc: 'Cross-platform barbershop OS with Generative UI booking and GiST zero-overlap.',
       })
     }
     if (selected.some((s) => ['react', 'firestore', 'sqlite'].includes(s))) {
       projects.push({
         name: 'PNP-CCACGI Portal',
         stack: 'React 19 + Canvas Optimization',
-        desc: 'Police auxiliary management system serving 25,000+ officers with in-browser image compression.',
+        desc: 'Civic registry serving 25,000+ members with 99.6% client-side photo compression.',
       })
     }
     if (selected.some((s) => ['react-native', 'python', 'arcface', 'faiss', 'antispoof'].includes(s))) {
       projects.push({
         name: 'Checkpoint Biometrics',
         stack: 'Expo + Python ArcFace + FAISS',
-        desc: 'High-speed facial recognition and vector similarity search operating locally with zero cloud API costs.',
+        desc: 'Sub-25ms facial recognition and local FAISS vector search over LAN Wi-Fi.',
       })
     }
     if (selected.some((s) => ['wordpress'].includes(s))) {
       projects.push({
         name: 'Headless WooCommerce Architecture',
         stack: 'WordPress REST API + React',
-        desc: 'Custom digital storefront engineered for fast product browsing and secure checkout.',
+        desc: 'Decoupled storefront engineered for fast browsing and checkout performance.',
       })
     }
 
     let advice =
-      'I have direct production experience with this tech stack. From database design to responsive frontend interfaces, I can jump straight into your project and start delivering without a learning curve.'
+      'Direct production experience across this stack — ready to architect and ship from day one.'
 
     if (selected.includes('sqlite') || selected.includes('realtime')) {
       advice =
-        'I specialize in offline-first and real-time architectures. In systems like CloudZone POS and PNP-CCACGI, I built local SQLite/IndexedDB queues so users never lose work when internet cuts out, auto-syncing seamlessly when reconnected.'
+        'Engineered offline-first SQLite/IndexedDB queues and real-time sync in CloudZone POS and PNP-CCACGI.'
     } else if (selected.includes('arcface') || selected.includes('faiss')) {
       advice =
-        'I have hands-on experience building local AI and biometric pipelines. I have extracted facial embeddings and performed sub-millisecond FAISS vector similarity search on local networks without expensive third-party cloud API bills.'
+        'Shipped sub-25ms ArcFace 512-D facial embeddings and local FAISS vector search in Checkpoint.'
     } else if (selected.includes('nextjs') || selected.includes('supabase')) {
       advice =
-        'I build secure, high-performance web applications with Next.js and Supabase. In systems like KABAN, I engineered rock-solid Row-Level Security, multi-factor authentication, and instant live updates.'
+        "Built production Next.js and Supabase apps with RLS, 3FA security, and realtime sync in KABAN and Norberto's."
     }
 
     return {
       score,
-      status: score >= 98 ? 'Ready to Build Immediately' : 'High Production Fit',
-      color: 'text-emerald-600 dark:text-emerald-400',
-      borderColor: 'border-emerald-500/30 dark:border-emerald-500/20',
+      status: score >= 98 ? 'Ready to Ship' : 'Strong Fit',
       summary: advice,
       verifiedProjects: projects,
     }
@@ -200,172 +195,159 @@ export default function TechStackFitChecker() {
   }, [selectedLabels, analysis.score])
 
   return (
-    <section id="stack-fit" className="py-14 sm:py-20">
-      <div className="relative isolate rounded-3xl border border-gray-200 bg-white p-6 sm:p-10 shadow-2xs dark:border-gray-800 dark:bg-[#111216]">
-        
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-gray-100 pb-6 dark:border-gray-800/80">
+    <section id="stack-fit" className="py-16 sm:py-24">
+      {/* Header */}
+      <div className="flex flex-col gap-3 border-b border-black/[0.08] pb-6 sm:flex-row sm:items-end sm:justify-between dark:border-white/[0.1]">
+        <div className="max-w-2xl">
+          <span className="apple-eyebrow block">stack fit</span>
+          <h2 className="apple-h2 mt-1.5">
+            built for your stack.
+          </h2>
+          <p className="mt-2 text-[15px] leading-[1.55] text-[#6e6e73] dark:text-[#a1a1a6]">
+            Select the technologies behind your next product to verify real shipped systems I have already delivered.
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-2 text-[12px] font-medium whitespace-nowrap">
+          <button
+            type="button"
+            onClick={handleSelectAll}
+            className="apple-glass-chip rounded-full px-3.5 py-1.5 text-[#1d1d1f] transition-colors hover:border-black/25 dark:text-[#f5f5f7] dark:hover:border-white/25 cursor-pointer"
+          >
+            all
+          </button>
+          <button
+            type="button"
+            onClick={handleClear}
+            className="apple-glass-chip rounded-full px-3.5 py-1.5 text-[#6e6e73] transition-colors hover:border-black/25 hover:text-[#1d1d1f] dark:text-[#a1a1a6] dark:hover:border-white/25 dark:hover:text-[#f5f5f7] cursor-pointer"
+          >
+            reset
+          </button>
+        </div>
+      </div>
+
+      {/* Quick Presets Strip */}
+      <div className="mt-5 flex flex-wrap items-center gap-2">
+        <span className="mr-1 text-[12px] font-medium text-[#86868b] dark:text-[#6e6e73]">
+          Presets
+        </span>
+        {PRESETS.map((preset) => (
+          <button
+            key={preset.label}
+            type="button"
+            onClick={() => applyPreset(preset.techs)}
+            className="apple-glass-well rounded-full px-3.5 py-1.5 text-[12.5px] font-medium text-[#1d1d1f] transition-colors hover:border-black/20 dark:text-[#f5f5f7] dark:hover:border-white/20 cursor-pointer"
+          >
+            {preset.label}
+          </button>
+        ))}
+      </div>
+
+      {/* 2x2 Open Editorial Grid (Hairline Separated — Zero Box Clutter) */}
+      <div className="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-2">
+        {TECH_CATEGORIES.map((group) => (
+          <div
+            key={group.category}
+            className="border-t border-black/[0.08] pt-5 dark:border-white/[0.1]"
+          >
+            <div className="text-[12px] font-semibold tracking-[-0.01em] text-[#6e6e73] dark:text-[#a1a1a6]">
+              {group.category}
+            </div>
+            <div className="mt-3.5 flex flex-wrap gap-2">
+              {group.technologies.map((tech) => {
+                const isChecked = selected.includes(tech.id)
+                return (
+                  <button
+                    key={tech.id}
+                    type="button"
+                    onClick={() => toggleTech(tech.id)}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12.5px] font-medium transition-all cursor-pointer ${
+                      isChecked
+                        ? 'border border-transparent bg-[#111113] text-white shadow-xs dark:bg-[#f5f5f7] dark:text-[#09090b]'
+                        : 'apple-glass-chip text-[#1d1d1f] hover:border-black/25 dark:text-[#f5f5f7] dark:hover:border-white/25'
+                    }`}
+                  >
+                    <span className="text-[11px]">
+                      {isChecked ? '✓' : '+'}
+                    </span>
+                    <span>{tech.label}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Single Liquid Glass Compatibility Sheet */}
+      <div className="apple-glass mt-10 rounded-[28px] p-6 sm:p-8">
+        <div className="flex flex-col gap-4 border-b border-black/[0.08] pb-5 sm:flex-row sm:items-center sm:justify-between dark:border-white/[0.1]">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight text-gray-950 sm:text-3xl dark:text-white">
-              Can I Build Your Project?
-            </h2>
-            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              Pick your tech stack to inspect real production match
-            </p>
-          </div>
-          <div className="flex items-center gap-2 shrink-0 font-mono text-xs whitespace-nowrap">
-            <button
-              type="button"
-              onClick={handleSelectAll}
-              className="rounded-lg border border-gray-200 bg-gray-50/80 px-3 py-1 text-gray-600 hover:bg-white hover:text-gray-950 hover:border-gray-300 dark:border-gray-800 dark:bg-gray-900/60 dark:text-gray-400 dark:hover:text-white dark:hover:border-gray-700 cursor-pointer transition-colors"
-            >
-              Select all
-            </button>
-            <button
-              type="button"
-              onClick={handleClear}
-              className="rounded-lg border border-gray-200 bg-gray-50/80 px-3 py-1 text-gray-600 hover:bg-white hover:text-gray-950 hover:border-gray-300 dark:border-gray-800 dark:bg-gray-900/60 dark:text-gray-400 dark:hover:text-white dark:hover:border-gray-700 cursor-pointer transition-colors"
-            >
-              Reset
-            </button>
-          </div>
-        </div>
-
-        <p className="mt-4 max-w-3xl text-sm leading-relaxed text-gray-600 dark:text-gray-300">
-          Select the tools your project needs (or choose a quick preset below). See my hands-on production experience,
-          actual systems I have already shipped with this stack, and how ready I am to build it for you.
-        </p>
-
-        {/* Quick Presets Strip */}
-        <div className="mt-5 flex flex-wrap items-center gap-2">
-          <span className="font-mono text-xs text-gray-400 dark:text-gray-500 font-semibold mr-1">
-            Quick Presets:
-          </span>
-          {PRESETS.map((preset) => (
-            <button
-              key={preset.label}
-              type="button"
-              onClick={() => applyPreset(preset.techs)}
-              className="rounded-lg border border-gray-200 bg-gray-50/80 px-2.5 py-1 font-mono text-xs font-medium text-gray-700 hover:border-gray-400 hover:bg-white dark:border-gray-800 dark:bg-gray-900/60 dark:text-gray-300 dark:hover:border-gray-600 dark:hover:bg-gray-800 cursor-pointer transition-colors"
-            >
-              {preset.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Categories Matrix */}
-        <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
-          {TECH_CATEGORIES.map((group) => (
-            <div
-              key={group.category}
-              className="rounded-2xl border border-gray-200 bg-gray-50/50 p-4 sm:p-5 dark:border-gray-800/80 dark:bg-[#15161d]"
-            >
-              <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
-                {group.category}
-              </div>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {group.technologies.map((tech) => {
-                  const isChecked = selected.includes(tech.id)
-                  return (
-                    <button
-                      key={tech.id}
-                      type="button"
-                      onClick={() => toggleTech(tech.id)}
-                      className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono text-xs font-medium transition-all cursor-pointer ${
-                        isChecked
-                          ? 'border-gray-950 bg-gray-950 text-white shadow-xs dark:border-white dark:bg-white dark:text-gray-950'
-                          : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300 hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900/80 dark:text-gray-300 dark:hover:border-gray-700'
-                      }`}
-                    >
-                      <span className="text-[10px]">
-                        {isChecked ? '✓' : '+'}
-                      </span>
-                      <span>{tech.label}</span>
-                    </button>
-                  )
-                })}
-              </div>
+            <div className="text-[12px] font-medium text-[#86868b] dark:text-[#6e6e73]">
+              Compatibility
             </div>
-          ))}
-        </div>
-
-        {/* Dynamic Analysis Panel */}
-        <div className={`mt-8 rounded-2xl border ${analysis.borderColor} bg-gray-50/70 p-6 dark:bg-[#151720]`}>
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-gray-200/80 pb-5 dark:border-gray-800">
-            <div>
-              <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                Project Match Rating
-              </div>
-              <div className="mt-1 flex items-baseline gap-3">
-                <span className={`font-mono text-3xl sm:text-4xl font-extrabold tracking-tight ${analysis.color}`}>
-                  {analysis.score > 0 ? `${analysis.score}%` : '—'}
-                </span>
-                <span className="font-mono text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">
-                  {analysis.status}
-                </span>
-              </div>
-            </div>
-
-            <div className="font-mono text-xs text-gray-500 dark:text-gray-400">
-              Selected Capabilities: <span className="font-bold text-gray-900 dark:text-white">{selected.length}</span> of 16
+            <div className="mt-1 flex items-baseline gap-3">
+              <span className="text-3xl sm:text-4xl font-semibold tracking-[-0.035em] tabular-nums text-[#1d1d1f] dark:text-[#f5f5f7]">
+                {analysis.score > 0 ? `${analysis.score}%` : '—'}
+              </span>
+              <span className="text-[13.5px] font-medium text-[#6e6e73] dark:text-[#a1a1a6]">
+                {analysis.status}
+              </span>
             </div>
           </div>
 
-          <div className="mt-5">
-            <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-gray-900 dark:text-white">
-              How I Can Help You
-            </h4>
-            <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-gray-600 dark:text-gray-300">
-              {analysis.summary}
-            </p>
+          <div className="text-[13px] font-medium text-[#6e6e73] tabular-nums dark:text-[#a1a1a6]">
+            {selected.length} / 16 selected
+          </div>
+        </div>
 
-            {analysis.verifiedProjects.length > 0 && (
-              <div className="mt-5">
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                  Real Systems I Have Built With This Stack:
-                </span>
-                <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                  {analysis.verifiedProjects.map((project) => (
-                    <div
-                      key={project.name}
-                      className="rounded-xl border border-gray-200/80 bg-white p-3 dark:border-gray-800 dark:bg-[#111216]"
-                    >
-                      <div>
-                        <span className="font-mono text-xs font-bold text-gray-900 dark:text-white">
-                          {project.name}
-                        </span>
-                      </div>
-                      <div className="font-mono text-[11px] text-emerald-600 dark:text-emerald-400 mt-0.5">
-                        {project.stack}
-                      </div>
-                      <p className="mt-1 text-xs text-gray-600 dark:text-gray-300 leading-snug">
-                        {project.desc}
-                      </p>
+        <div className="mt-5">
+          <p className="text-[14.5px] leading-[1.55] text-[#6e6e73] dark:text-[#a1a1a6]">
+            {analysis.summary}
+          </p>
+
+          {analysis.verifiedProjects.length > 0 && (
+            <div className="mt-6">
+              <span className="text-[12px] font-medium text-[#86868b] dark:text-[#6e6e73]">
+                Verified Shipped Systems
+              </span>
+              <div className="mt-3 grid grid-cols-1 gap-x-6 gap-y-4 border-t border-black/[0.06] pt-4 sm:grid-cols-2 dark:border-white/[0.08]">
+                {analysis.verifiedProjects.map((project) => (
+                  <div
+                    key={project.name}
+                    className="border-b border-black/[0.06] pb-3.5 last:border-b-0 sm:border-b-0 sm:pb-0 dark:border-white/[0.08]"
+                  >
+                    <div className="text-[14px] font-semibold tracking-[-0.015em] text-[#1d1d1f] dark:text-[#f5f5f7]">
+                      {project.name}
                     </div>
-                  ))}
-                </div>
+                    <div className="mt-0.5 text-[12px] font-medium text-[#6e6e73] dark:text-[#a1a1a6]">
+                      {project.stack}
+                    </div>
+                    <p className="mt-1 text-[13px] leading-[1.5] text-[#6e6e73] dark:text-[#86868b]">
+                      {project.desc}
+                    </p>
+                  </div>
+                ))}
               </div>
-            )}
-          </div>
-
-          {/* Action CTA */}
-          <div className="mt-6 flex flex-wrap items-center gap-3 pt-4 border-t border-gray-200/80 dark:border-gray-800">
-            <a
-              href={inquiryUrl}
-              target="_blank"
-              rel="noreferrer"
-              onClick={() => sounds.play('press')}
-              className="inline-flex items-center gap-2 rounded-xl bg-gray-950 px-5 py-3 font-mono text-xs font-semibold text-white shadow-sm hover:bg-gray-800 dark:bg-white dark:text-gray-950 dark:hover:bg-gray-200 cursor-pointer"
-            >
-              <span>Discuss Your Project ({analysis.score}% Match) →</span>
-            </a>
-
-            <span className="font-mono text-[11px] text-gray-500 dark:text-gray-400">
-              Direct email to Archie · Usually replies within 2 hours
-            </span>
-          </div>
+            </div>
+          )}
         </div>
 
+        {/* Action CTA */}
+        <div className="mt-6 flex flex-wrap items-center gap-4 border-t border-black/[0.08] pt-5 dark:border-white/[0.1]">
+          <a
+            href={inquiryUrl}
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => sounds.play('press')}
+            className="apple-pill-primary inline-flex items-center gap-2 px-6 py-3 text-[13.5px] cursor-pointer"
+          >
+            <span>start a project →</span>
+          </a>
+
+          <span className="text-[12.5px] text-[#86868b] dark:text-[#6e6e73]">
+            Direct email · Replies within 2h
+          </span>
+        </div>
       </div>
     </section>
   )

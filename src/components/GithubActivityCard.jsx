@@ -105,57 +105,59 @@ export default function GithubActivityCard() {
   const todayStr = new Date().toISOString().split('T')[0]
 
   return (
-    <section className="my-10 sm:my-16">
-      <SpotlightCard className="p-6 sm:p-8 border border-gray-200/80 bg-white/60 dark:border-gray-800/80 dark:bg-[#0f1015]/80 backdrop-blur-xl" tilt={false}>
+    <section className="py-16 sm:py-24">
+      <SpotlightCard className="rounded-[28px] p-6 sm:p-9">
         {/* Top Header */}
-        <div className="flex items-center justify-end pb-4 border-b border-gray-200 dark:border-gray-800/80">
+        <div className="flex items-center justify-between border-b border-black/[0.06] pb-4 dark:border-white/[0.08]">
+          <span className="text-[13px] font-semibold text-[#1d1d1f] dark:text-[#f5f5f7]">
+            open source
+          </span>
           <a
             href="https://github.com/rchieeee"
             target="_blank"
             rel="noreferrer"
             onClick={() => sounds.play('tick')}
-            className="inline-flex items-center gap-1.5 font-mono text-xs text-gray-500 hover:text-gray-950 underline underline-offset-4 dark:text-gray-400 dark:hover:text-white cursor-pointer"
+            className="inline-flex items-center gap-1 text-[13px] font-medium text-[#1d1d1f] underline decoration-black/25 underline-offset-4 hover:opacity-70 dark:text-[#f5f5f7] dark:decoration-white/30 cursor-pointer"
           >
-            <span>github.com/rchieeee</span>
-            <span className="text-[10px]">↗</span>
+            <span>@rchieeee</span>
+            <span className="text-[11px]">↗</span>
           </a>
         </div>
 
         {/* Heatmap Matrix Surface */}
         <div className="mt-5">
           {/* Month Names Row */}
-          <div className="flex justify-between pl-8 pr-1 font-mono text-[11px] text-gray-400 dark:text-gray-500 mb-3 select-none">
+          <div className="mb-3 flex justify-between pl-8 pr-1 text-[11px] font-medium text-[#76767e] select-none dark:text-[#71717a]">
             {MONTHS.map((m, idx) => (
               <span key={idx}>{m}</span>
             ))}
           </div>
 
           {/* Grid Layout: Weekday labels on Left + 52-Column Square Matrix */}
-          <div className="flex items-center gap-3 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden py-1">
+          <div className="flex items-center gap-3 overflow-x-auto py-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             {/* Weekday Labels (Mon, Wed, Fri) */}
-            <div className="flex flex-col justify-between h-[86px] font-mono text-[10px] text-gray-400 dark:text-gray-500 select-none pb-0.5">
+            <div className="flex h-[86px] flex-col justify-between pb-0.5 text-[10.5px] font-medium text-[#76767e] select-none dark:text-[#71717a]">
               <span>Mon</span>
               <span>Wed</span>
               <span>Fri</span>
             </div>
 
-            {/* 52 Columns of Contribution Tiles */}
-            <div className="inline-flex gap-[3.5px] sm:gap-1 flex-1 justify-between items-center">
+            {/* 52 Columns of Contribution Tiles (Monochrome Titanium to Obsidian) */}
+            <div className="inline-flex flex-1 items-center justify-between gap-[3.5px] sm:gap-1">
               {displayData.weeks.map((week, wIdx) => (
                 <div key={wIdx} className="flex flex-col gap-[3.5px] sm:gap-1">
                   {week.map((day, dIdx) => {
                     const isToday = day.date === todayStr
 
-                    // Sleek Monochrome / Dark Theme
-                    let tileClass = 'bg-gray-200/70 dark:bg-[#181922]'
+                    let tileClass = 'bg-[#f2f2f5] dark:bg-white/[0.06]'
                     if (day.level === 1 || (day.count > 0 && day.count < 3)) {
-                      tileClass = 'bg-gray-400 dark:bg-[#363a45]'
+                      tileClass = 'bg-[#d4d4d8] dark:bg-zinc-700'
                     } else if (day.level === 2 || (day.count >= 3 && day.count < 6)) {
-                      tileClass = 'bg-gray-600 dark:bg-[#6b7280]'
+                      tileClass = 'bg-[#a1a1aa] dark:bg-zinc-500'
                     } else if (day.level === 3 || (day.count >= 6 && day.count < 10)) {
-                      tileClass = 'bg-gray-800 dark:bg-[#d1d5db]'
+                      tileClass = 'bg-[#52525b] dark:bg-zinc-300'
                     } else if (day.level >= 4 || day.count >= 10) {
-                      tileClass = 'bg-gray-950 dark:bg-white dark:shadow-[0_0_10px_rgba(255,255,255,0.45)]'
+                      tileClass = 'bg-[#111113] dark:bg-white'
                     }
 
                     return (
@@ -163,9 +165,9 @@ export default function GithubActivityCard() {
                         key={dIdx}
                         onMouseEnter={() => sounds.play('tick')}
                         title={`${day.count > 0 ? `${day.count} contribution${day.count !== 1 ? 's' : ''}` : 'No contributions'} on ${day.date}`}
-                        className={`h-[11px] w-[11px] rounded-[3px] transition-all duration-150 cursor-pointer ${tileClass} ${
-                          isToday ? 'ring-1.5 ring-white shadow-xs' : ''
-                        } hover:scale-140 hover:ring-2 hover:ring-white hover:z-20`}
+                        className={`h-[11px] w-[11px] rounded-[3px] transition-transform duration-150 cursor-pointer ${tileClass} ${
+                          isToday ? 'ring-1.5 ring-[#1d1d1f] dark:ring-white' : ''
+                        } hover:scale-135 hover:ring-2 hover:ring-[#1d1d1f] dark:hover:ring-white hover:z-20`}
                       />
                     )
                   })}
@@ -174,17 +176,17 @@ export default function GithubActivityCard() {
             </div>
           </div>
 
-          {/* Footer Intensity Legend with requested typography */}
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-gray-200/80 pt-4 font-mono text-[11px] text-gray-500 dark:border-gray-800/80 dark:text-gray-400">
-            <span>{totalCount.toLocaleString()} contributions in the last year.</span>
+          {/* Footer Intensity Legend */}
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-black/[0.06] pt-4 text-[12px] font-medium text-[#6e6e73] tabular-nums dark:border-white/[0.08] dark:text-[#a1a1a6]">
+            <span>{totalCount.toLocaleString()} contributions · Last year</span>
 
-            <div className="flex items-center gap-2 text-[11px]">
+            <div className="flex items-center gap-1.5 text-[11.5px]">
               <span>Less</span>
-              <span className="h-2.5 w-2.5 rounded-[2.5px] bg-gray-200/70 dark:bg-[#181922]" />
-              <span className="h-2.5 w-2.5 rounded-[2.5px] bg-gray-400 dark:bg-[#363a45]" />
-              <span className="h-2.5 w-2.5 rounded-[2.5px] bg-gray-600 dark:bg-[#6b7280]" />
-              <span className="h-2.5 w-2.5 rounded-[2.5px] bg-gray-800 dark:bg-[#d1d5db]" />
-              <span className="h-2.5 w-2.5 rounded-[2.5px] bg-gray-950 dark:bg-white" />
+              <span className="h-2.5 w-2.5 rounded-[2.5px] bg-[#f2f2f5] dark:bg-white/[0.06]" />
+              <span className="h-2.5 w-2.5 rounded-[2.5px] bg-[#d4d4d8] dark:bg-zinc-700" />
+              <span className="h-2.5 w-2.5 rounded-[2.5px] bg-[#a1a1aa] dark:bg-zinc-500" />
+              <span className="h-2.5 w-2.5 rounded-[2.5px] bg-[#52525b] dark:bg-zinc-300" />
+              <span className="h-2.5 w-2.5 rounded-[2.5px] bg-[#111113] dark:bg-white" />
               <span>More</span>
             </div>
           </div>
