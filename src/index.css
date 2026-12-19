@@ -472,7 +472,8 @@ html.theme-transitioning *::after {
     opacity: 0 !important;
   }
   .archive-preview-fade,
-  .cinema-frame-fade {
+  .cinema-frame-fade,
+  .tour-cursor-ring {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
@@ -623,17 +624,42 @@ html.theme-transitioning *::after {
 }
 
 .tour-spotlight-active {
-  border-radius: 32px;
-  box-shadow:
-    0 0 0 1.5px rgba(29, 29, 31, 0.18),
-    0 24px 64px -20px rgba(0, 0, 0, 0.12);
-  transition: box-shadow 360ms ease;
+  position: relative;
+  z-index: 1;
 }
 
-html.dark .tour-spotlight-active {
+.tour-focus-frame {
+  border-radius: 24px;
   box-shadow:
-    0 0 0 1.5px rgba(255, 255, 255, 0.24),
-    0 24px 64px -20px rgba(0, 0, 0, 0.65);
+    0 0 0 1.5px rgba(255, 255, 255, 0.9),
+    0 0 0 6px rgba(255, 255, 255, 0.16),
+    0 24px 64px -18px rgba(0, 0, 0, 0.42);
+}
+
+html.dark .tour-focus-frame {
+  box-shadow:
+    0 0 0 1.5px rgba(255, 255, 255, 0.72),
+    0 0 0 6px rgba(255, 255, 255, 0.1),
+    0 24px 64px -16px rgba(0, 0, 0, 0.85);
+}
+
+@keyframes tourCursorPulse {
+  0% {
+    opacity: 0.75;
+    transform: translate(-50%, -50%) scale(0.45);
+  }
+  70% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.75);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.75);
+  }
+}
+
+.tour-cursor-ring {
+  animation: tourCursorPulse 1.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
 /* ── Post-Tour Kinetic Landing Stagger & Streaming Caret ── */
