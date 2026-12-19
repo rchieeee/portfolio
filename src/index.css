@@ -643,6 +643,21 @@ html.dark .tour-focus-frame {
     0 24px 64px -16px rgba(0, 0, 0, 0.85);
 }
 
+.tour-target-highlight {
+  border-radius: 16px;
+  box-shadow:
+    0 0 0 1.5px rgba(17, 17, 19, 0.32),
+    0 12px 28px -12px rgba(0, 0, 0, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+html.dark .tour-target-highlight {
+  box-shadow:
+    0 0 0 1.5px rgba(245, 245, 247, 0.55),
+    0 12px 30px -10px rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+}
+
 @keyframes tourCursorPulse {
   0% {
     opacity: 0.75;
