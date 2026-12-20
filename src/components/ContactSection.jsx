@@ -3,7 +3,7 @@ import { profile, socials } from '../portfolioData'
 import { sounds } from '../utils/audio'
 import ScrollTypeText from './ScrollTypeText'
 
-export default function ContactSection({ onStartTour }) {
+export default function ContactSection() {
   const [copied, setCopied] = useState(false)
   const [manilaTime, setManilaTime] = useState('')
   const [gcashCopied, setGcashCopied] = useState(false)
@@ -127,20 +127,6 @@ export default function ContactSection({ onStartTour }) {
           </div>
 
           <div className="flex items-center gap-4">
-            {onStartTour && (
-              <button
-                type="button"
-                onClick={() => {
-                  sounds.play('tick')
-                  onStartTour()
-                }}
-                className="text-[#6e6e73] hover:text-[#1d1d1f] dark:text-[#a1a1a6] dark:hover:text-[#f5f5f7] cursor-pointer"
-                title="Replay guided portfolio tour"
-              >
-                take tour
-              </button>
-            )}
-
             <button
               type="button"
               onClick={scrollToTop}

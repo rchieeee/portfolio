@@ -8,7 +8,6 @@ import ExperienceTimeline from './components/ExperienceTimeline'
 import GithubActivityCard from './components/GithubActivityCard'
 import HeaderNav from './components/HeaderNav'
 import Hero from './components/Hero'
-import PortfolioTour from './components/PortfolioTour'
 import ProjectDetailPage from './components/ProjectDetailPage'
 import ProjectShowcase from './components/ProjectShowcase'
 import SplashIntro from './components/SplashIntro'
@@ -52,14 +51,6 @@ export default function App() {
     typeof window !== 'undefined' ? parseProjectSlugFromPath(window.location.pathname) : null
   )
   const homeScrollYRef = useRef(0)
-  const tourTimerRef = useRef(null)
-
-  const clearTourTimer = () => {
-    if (tourTimerRef.current) {
-      clearTimeout(tourTimerRef.current)
-      tourTimerRef.current = null
-    }
-  }
 
   const [theme, setTheme] = useState(() => {
     try {
@@ -86,7 +77,6 @@ export default function App() {
   })
   const [isArcadeOpen, setIsArcadeOpen] = useState(() => Boolean(getInitialJoinCodeFromUrl()))
 
-  const [tourStage, setTourStage] = useState('idle') // 'idle' | 'prompt' | 'active'
   const [entranceKey, setEntranceKey] = useState(() => {
     if (typeof window !== 'undefined' && getInitialJoinCodeFromUrl()) return 1
     try {
@@ -201,59 +191,16 @@ export default function App() {
     } catch {}
 
     const onHome = typeof window === 'undefined' || !parseProjectSlugFromPath(window.location.pathname)
-    let alreadyPrompted = false
-    try {
-      alreadyPrompted = sessionStorage.getItem('archie_tour_prompted') === 'true'
-    } catch {}
-
-    if (onHome && !alreadyPrompted) {
-      clearTourTimer()
-      tourTimerRef.current = setTimeout(() => {
-        setTourStage((curr) => (curr === 'idle' ? 'prompt' : curr))
-      }, 550)
-    } else if (onHome) {
+    if (onHome) {
       setEntranceKey((k) => k + 1)
     }
   }
 
   const handleReplayIntro = () => {
-    clearTourTimer()
-    setTourStage('idle')
     setIsIntroDone(false)
     setIsIntroGliding(false)
     setShowIntro(true)
   }
-
-  const handleAcceptTour = () => {
-    clearTourTimer()
-    setTourStage('active')
-    try {
-      sessionStorage.setItem('archie_tour_prompted', 'true')
-    } catch {}
-  }
-
-  const handleDismissTour = () => {
-    clearTourTimer()
-    const wasActiveTour = tourStage === 'active'
-    setTourStage('idle')
-    try {
-      sessionStorage.setItem('archie_tour_prompted', 'true')
-    } catch {}
-    if (wasActiveTour && typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, behavior: 'smooth' })
-    }
-    setEntranceKey((k) => k + 1)
-  }
-
-  const handleStartTourManual = () => {
-    clearTourTimer()
-    setTourStage('active')
-    try {
-      sessionStorage.setItem('archie_tour_prompted', 'true')
-    } catch {}
-  }
-
-  useEffect(() => () => clearTourTimer(), [])
 
   // Theme calculation
   const isDarkMode = (themeValue) => {
@@ -327,10 +274,6 @@ export default function App() {
     const handlePopState = () => {
       const nextSlug = parseProjectSlugFromPath(window.location.pathname)
       setActiveProjectSlug(nextSlug)
-      if (nextSlug) {
-        clearTourTimer()
-        setTourStage('idle')
-      }
     }
     window.addEventListener('popstate', handlePopState)
     return () => window.removeEventListener('popstate', handlePopState)
@@ -349,8 +292,6 @@ export default function App() {
     if (!activeProjectSlug) {
       homeScrollYRef.current = window.scrollY
     }
-    clearTourTimer()
-    setTourStage('idle')
     const targetUrl = `/projects/${slug}`
     if (window.location.pathname !== targetUrl) {
       window.history.pushState({ projectSlug: slug }, '', targetUrl)
@@ -553,7 +494,7 @@ export default function App() {
             <Hero
               isIntroGliding={isIntroGliding}
               isIntroDone={isIntroDone}
-              isPortfolioReady={isIntroDone && tourStage === 'idle'}
+              isPortfolioReady={isIntroDone}
               entranceKey={entranceKey}
             />
             <div data-scroll-reveal className="scroll-reveal">
@@ -581,22 +522,16 @@ export default function App() {
               <GithubActivityCard />
             </div>
             <div data-scroll-reveal className="scroll-reveal">
-              <ContactSection onStartTour={handleStartTourManual} />
+              <ContactSection />
             </div>
           </main>
-
-          <PortfolioTour
-            stage={tourStage}
-            onAccept={handleAcceptTour}
-            onDismiss={handleDismissTour}
-          />
         </>
       )}
 
       {/* Sticky-Once-Unlocked Floating Realtime Firebase Portfolio Commendation Pill */}
       <CommendFloatingPill
         commendState={commendState}
-        hidden={showIntro || isArcadeOpen || tourStage !== 'idle'}
+        hidden={showIntro || isArcadeOpen}
         visible={hasUnlockedCommend}
       />
 

@@ -80,8 +80,8 @@ export default function ScrambleHeadlineText({ isIntroGliding = false, isIntroDo
       {!isIntroDone ? (
         <span className="inline-flex items-baseline">
           <span
-            className={`transition-all duration-700 ease-out ${
-              isIntroGliding ? 'translate-x-0 opacity-100' : '-translate-x-3 opacity-0'
+            className={`transition-all duration-700 delay-150 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              isIntroGliding ? 'translate-x-0 opacity-100' : '-translate-x-2 opacity-0'
             }`}
           >
             generative&nbsp;
@@ -93,8 +93,8 @@ export default function ScrambleHeadlineText({ isIntroGliding = false, isIntroDo
             AI
           </span>
           <span
-            className={`transition-all duration-700 ease-out ${
-              isIntroGliding ? 'translate-x-0 opacity-100' : 'translate-x-3 opacity-0'
+            className={`transition-all duration-700 delay-150 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              isIntroGliding ? 'translate-x-0 opacity-100' : 'translate-x-2 opacity-0'
             }`}
           >
             &nbsp;projects.

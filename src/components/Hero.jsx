@@ -82,9 +82,15 @@ export default function Hero({
           </div>
 
           {/* Tier 2: Subordinate Two-Tone Keynote Statement */}
-          <div className={`relative z-10 mt-3 ${kinetic ? 'kinetic-enter kinetic-d2' : 'reveal d2'}`}>
+          <div className="relative z-10 mt-3">
             <p className="font-sans text-[clamp(1.2rem,2.1vw,1.72rem)] font-medium leading-[1.32] tracking-[-0.018em] text-[#6e6e73] dark:text-[#86868b]">
-              building cool web apps &amp;{' '}
+              <span
+                className={`inline transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  isIntroGliding || isIntroDone ? 'opacity-100' : 'opacity-0'
+                }`}
+              >
+                building cool web apps &amp;{' '}
+              </span>
               <ScrambleHeadlineText isIntroGliding={isIntroGliding} isIntroDone={isIntroDone} />
             </p>
           </div>

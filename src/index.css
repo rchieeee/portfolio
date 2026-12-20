@@ -472,8 +472,7 @@ html.theme-transitioning *::after {
     opacity: 0 !important;
   }
   .archive-preview-fade,
-  .cinema-frame-fade,
-  .tour-cursor-ring {
+  .cinema-frame-fade {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
@@ -607,7 +606,7 @@ html.theme-transitioning *::after {
     cursor: not-allowed;
   }
 }
-/* ── Guided Tour Modal Spring Entrance & Section Spotlight Ring ── */
+/* ── Modal Spring Entrance ── */
 @keyframes tourFadeUp {
   0% {
     opacity: 0;
@@ -623,61 +622,7 @@ html.theme-transitioning *::after {
   animation: tourFadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.tour-spotlight-active {
-  position: relative;
-  z-index: 1;
-}
-
-.tour-focus-frame {
-  border-radius: 24px;
-  box-shadow:
-    0 0 0 1.5px rgba(255, 255, 255, 0.9),
-    0 0 0 6px rgba(255, 255, 255, 0.16),
-    0 24px 64px -18px rgba(0, 0, 0, 0.42);
-}
-
-html.dark .tour-focus-frame {
-  box-shadow:
-    0 0 0 1.5px rgba(255, 255, 255, 0.72),
-    0 0 0 6px rgba(255, 255, 255, 0.1),
-    0 24px 64px -16px rgba(0, 0, 0, 0.85);
-}
-
-.tour-target-highlight {
-  border-radius: 16px;
-  box-shadow:
-    0 0 0 1.5px rgba(17, 17, 19, 0.32),
-    0 12px 28px -12px rgba(0, 0, 0, 0.22);
-  background: rgba(255, 255, 255, 0.08);
-}
-
-html.dark .tour-target-highlight {
-  box-shadow:
-    0 0 0 1.5px rgba(245, 245, 247, 0.55),
-    0 12px 30px -10px rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.04);
-}
-
-@keyframes tourCursorPulse {
-  0% {
-    opacity: 0.75;
-    transform: translate(-50%, -50%) scale(0.45);
-  }
-  70% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(1.75);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(1.75);
-  }
-}
-
-.tour-cursor-ring {
-  animation: tourCursorPulse 1.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-}
-
-/* ── Post-Tour Kinetic Landing Stagger & Streaming Caret ── */
+/* ── Kinetic Landing Stagger & Streaming Caret ── */
 @keyframes kineticBlurRise {
   0% {
     opacity: 0;
