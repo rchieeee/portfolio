@@ -80,7 +80,8 @@ export default function Hero({
   entranceKey = 0,
 }) {
   const minimalSocials = socials.filter((s) => s.label !== 'Facebook')
-  const kinetic = isPortfolioReady && entranceKey > 0
+  const isRevealed = isIntroGliding || isIntroDone || isPortfolioReady
+  const kinetic = isRevealed && entranceKey > 0
   const sectionRef = useRef(null)
   const heroStageRef = useRef(null)
 
@@ -116,7 +117,7 @@ export default function Hero({
         <div
           key={kinetic ? `portrait-${entranceKey}` : 'portrait-static'}
           className={`order-1 relative z-10 lg:order-2 lg:col-span-4 ${
-            kinetic ? 'kinetic-enter kinetic-d1' : 'reveal d1'
+            kinetic ? 'kinetic-enter kinetic-d1' : isRevealed ? 'reveal d1' : 'opacity-0'
           }`}
         >
           <AppleDepthPortrait alt={profile.name} />
@@ -127,7 +128,9 @@ export default function Hero({
           {/* Tier 1: Primary Apple Display Identity */}
           <div
             key={kinetic ? `lockup-${entranceKey}` : 'lockup-static'}
-            className={`relative z-10 ${kinetic ? 'kinetic-enter kinetic-d1' : 'reveal d1'}`}
+            className={`relative z-10 ${
+              kinetic ? 'kinetic-enter kinetic-d1' : isRevealed ? 'reveal d1' : 'opacity-0'
+            }`}
           >
             <h1 className="font-sans text-[clamp(2.25rem,4.5vw,3.65rem)] font-semibold leading-[1.06] tracking-[-0.028em] text-[#1d1d1f] dark:text-[#f5f5f7]">
               {profile.name}
@@ -164,7 +167,7 @@ export default function Hero({
           <div
             key={kinetic ? `cta-${entranceKey}` : 'cta-static'}
             className={`relative z-10 mt-8 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 lg:justify-start ${
-              kinetic ? 'kinetic-enter kinetic-d3' : 'reveal d4'
+              kinetic ? 'kinetic-enter kinetic-d3' : isRevealed ? 'reveal d4' : 'opacity-0'
             }`}
           >
             <Magnetic>
@@ -196,7 +199,7 @@ export default function Hero({
           <div
             key={kinetic ? `socials-${entranceKey}` : 'socials-static'}
             className={`relative z-10 mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] font-medium lg:justify-start ${
-              kinetic ? 'kinetic-enter kinetic-d4' : 'reveal d5'
+              kinetic ? 'kinetic-enter kinetic-d4' : isRevealed ? 'reveal d5' : 'opacity-0'
             }`}
           >
             {minimalSocials.map((s) => (
@@ -229,7 +232,9 @@ export default function Hero({
                     : idx < 3
                     ? 'kinetic-enter kinetic-d5'
                     : 'kinetic-enter kinetic-d6'
-                  : 'reveal d5'
+                  : isRevealed
+                  ? 'reveal d5'
+                  : 'opacity-0'
               }`}
             >
               <div className="text-[clamp(1.65rem,3vw,2.15rem)] font-semibold tracking-[-0.035em] text-[#1d1d1f] tabular-nums dark:text-[#f5f5f7]">

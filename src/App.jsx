@@ -183,6 +183,10 @@ export default function App() {
 
   const handleGlideStart = () => {
     setIsIntroGliding(true)
+    const onHome = typeof window === 'undefined' || !parseProjectSlugFromPath(window.location.pathname)
+    if (onHome) {
+      setEntranceKey((k) => k + 1)
+    }
   }
 
   const handleIntroComplete = () => {
@@ -192,11 +196,6 @@ export default function App() {
     try {
       sessionStorage.setItem('archie_intro_played', 'true')
     } catch {}
-
-    const onHome = typeof window === 'undefined' || !parseProjectSlugFromPath(window.location.pathname)
-    if (onHome) {
-      setEntranceKey((k) => k + 1)
-    }
   }
 
   const handleReplayIntro = () => {

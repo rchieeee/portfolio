@@ -4,7 +4,8 @@ import { MorphSVGPlugin } from 'gsap/MorphSVGPlugin';
 import { sounds } from '../utils/audio';
 import {
   AI_CAP_METRICS,
-  AI_DOT_MERGE,
+  AI_FINAL_DELTAS,
+  AI_LOCAL_PATHS,
   AI_SLIDE_DELTAS,
   AI_TARGET_PATHS,
   ARCHIE_GLYPHS,
@@ -96,113 +97,238 @@ export default function SplashIntro({ onGlideStart, onComplete }) {
       const stageEl = rootRef.current?.querySelector('#splash-stage');
       const scaleWrapEl = rootRef.current?.querySelector('#splash-scale-wrap');
       const backdropEl = rootRef.current?.querySelector('#splash-backdrop');
+      const glyphAGroup = rootRef.current?.querySelector('#glyph-a-group');
       const glyphA = rootRef.current?.querySelector('#glyph-a');
+      const glyphACrisp = rootRef.current?.querySelector('#glyph-A-crisp');
+      const glyphR = rootRef.current?.querySelector('#glyph-r');
+      const glyphC = rootRef.current?.querySelector('#glyph-c');
+      const glyphH = rootRef.current?.querySelector('#glyph-h');
+      const glyphE = rootRef.current?.querySelector('#glyph-e');
       const glyphIGroup = rootRef.current?.querySelector('#glyph-i-group');
       const glyphIStem = rootRef.current?.querySelector('#glyph-i-stem');
       const glyphIDot = rootRef.current?.querySelector('#glyph-i-dot');
+      const sheenLayer = rootRef.current?.querySelector('#splash-sheen-layer');
+      const sheenBar = rootRef.current?.querySelector('#splash-sheen-bar');
       const dissolveGlyphs = rootRef.current?.querySelectorAll('.glyph-dissolve');
 
-      if (!stageEl || !scaleWrapEl || !backdropEl || !glyphA || !glyphIGroup || !glyphIStem || !glyphIDot) {
+      if (
+        !stageEl ||
+        !scaleWrapEl ||
+        !backdropEl ||
+        !glyphAGroup ||
+        !glyphA ||
+        !glyphACrisp ||
+        !glyphIGroup ||
+        !glyphIStem ||
+        !glyphIDot
+      ) {
         startGlideOnce();
         triggerFinish();
         return;
       }
 
-      gsap.set(stageEl, { opacity: 0, scale: 0.985, transformOrigin: 'center center' });
-      gsap.set(scaleWrapEl, { scale: 1, transformOrigin: 'center center' });
-      gsap.set(glyphA, { transformOrigin: 'center center' });
-      gsap.set(glyphIGroup, { transformOrigin: 'center center' });
+      gsap.set(stageEl, { opacity: 0, y: 6, scale: 0.985, transformOrigin: 'center center', force3D: true });
+      gsap.set(scaleWrapEl, { scale: 1, transformOrigin: 'center center', force3D: true });
+      gsap.set(glyphAGroup, { x: 0, transformOrigin: 'center center', force3D: true });
+      gsap.set(glyphA, { opacity: 1, filter: 'blur(0px)', transformOrigin: 'center center' });
+      gsap.set(glyphACrisp, {
+        opacity: 0,
+        scaleX: 0.88,
+        scaleY: 0.84,
+        y: 6,
+        filter: 'blur(4.5px)',
+        transformOrigin: 'center bottom',
+      });
+      gsap.set(glyphIGroup, { x: 0, transformOrigin: 'center center', force3D: true });
       gsap.set(glyphIStem, { transformOrigin: 'center center' });
-      gsap.set(glyphIDot, { transformOrigin: '50% 50%' });
+      gsap.set(glyphIDot, { opacity: 1, transformOrigin: '50% 50%' });
+      if (sheenLayer) gsap.set(sheenLayer, { opacity: 0 });
+      if (sheenBar) gsap.set(sheenBar, { x: -100 });
       if (dissolveGlyphs?.length) {
-        gsap.set(dissolveGlyphs, { transformOrigin: 'center center' });
+        gsap.set(dissolveGlyphs, { transformOrigin: '50% 50%', filter: 'blur(0px)', force3D: true });
       }
 
       const tl = gsap.timeline();
 
-      // Act 1 (0.00s -> 0.44s): Quiet, clean wordmark entrance
+      // Act 1 (0.00s -> 0.42s): Quiet wordmark arrival
       tl.to(stageEl, {
         opacity: 1,
+        y: 0,
         scale: 1,
-        duration: 0.44,
-        ease: 'power2.out',
+        duration: 0.42,
+        ease: 'power3.out',
+        force3D: true,
       }, 0);
 
-      // Act 2 (0.46s -> 1.06s): Erase 'r c h e' upward and center 'ai'
+      // Act 2 (0.42s -> 1.18s): Liquid ink melt of 'r, h' then 'c, e' & glide into 'ai'
       tl.add(() => {
         sounds.play('tick');
-      }, 0.46);
+      }, 0.42);
 
-      if (dissolveGlyphs?.length) {
-        tl.to(dissolveGlyphs, {
+      if (glyphR) {
+        tl.to(glyphR, {
+          y: 12,
+          x: 14,
+          scaleX: 0.42,
+          scaleY: 1.12,
+          skewX: -8,
+          filter: 'blur(4px)',
           opacity: 0,
-          y: -16,
-          scale: 0.92,
-          duration: 0.28,
-          stagger: 0.025,
+          duration: 0.40,
+          ease: 'power3.inOut',
+        }, 0.42);
+      }
+      if (glyphH) {
+        tl.to(glyphH, {
+          y: 12,
+          x: -12,
+          scaleX: 0.42,
+          scaleY: 1.12,
+          skewX: 8,
+          filter: 'blur(4px)',
+          opacity: 0,
+          duration: 0.40,
           ease: 'power3.inOut',
         }, 0.46);
       }
+      if (glyphC) {
+        tl.to(glyphC, {
+          y: 4,
+          x: 6,
+          scale: 0.78,
+          rotation: -12,
+          filter: 'blur(4.5px)',
+          opacity: 0,
+          duration: 0.38,
+          ease: 'power3.inOut',
+        }, 0.54);
+      }
+      if (glyphE) {
+        tl.to(glyphE, {
+          y: 6,
+          x: -20,
+          scaleX: 0.48,
+          scaleY: 0.88,
+          filter: 'blur(4.5px)',
+          opacity: 0,
+          duration: 0.38,
+          ease: 'power3.inOut',
+        }, 0.58);
+      }
 
-      tl.to(glyphA, {
+      tl.to(glyphAGroup, {
         x: AI_SLIDE_DELTAS.deltaA,
-        duration: 0.46,
-        ease: 'expo.inOut',
-      }, 0.60);
+        duration: 0.60,
+        ease: 'power3.inOut',
+        force3D: true,
+      }, 0.56);
 
       tl.to(glyphIGroup, {
         x: AI_SLIDE_DELTAS.deltaI,
-        duration: 0.46,
-        ease: 'expo.inOut',
-      }, 0.60);
+        duration: 0.60,
+        ease: 'power3.inOut',
+        force3D: true,
+      }, 0.56);
 
-      // Act 3 (1.06s -> 1.88s): Continuous vector morph 'ai' -> 'AI' with synchronized scale-up
+      // Act 3 (1.28s -> 2.08s): Dual-layer optical liquid morph 'ai' -> 'AI'
       tl.add(() => {
         sounds.play('chime');
-      }, 1.06);
+      }, 1.28);
+
+      tl.to(glyphAGroup, {
+        x: AI_FINAL_DELTAS.deltaA,
+        duration: 0.80,
+        ease: 'power3.inOut',
+        force3D: true,
+      }, 1.28);
 
       tl.to(glyphA, {
         morphSVG: {
-          shape: AI_TARGET_PATHS.A,
-          type: 'rotational',
-          shapeIndex: 'auto',
+          shape: AI_LOCAL_PATHS.A,
+          type: 'linear',
+          shapeIndex: [0, 0],
+          map: 'size',
         },
-        x: 0,
-        duration: 0.82,
-        ease: 'expo.inOut',
-      }, 1.06);
+        duration: 0.76,
+        ease: 'power3.inOut',
+      }, 1.28);
+
+      tl.to(glyphA, {
+        filter: 'blur(3.5px)',
+        opacity: 0,
+        duration: 0.46,
+        ease: 'power2.inOut',
+      }, 1.42);
+
+      tl.to(glyphACrisp, {
+        opacity: 1,
+        scaleX: 1,
+        scaleY: 1,
+        y: 0,
+        filter: 'blur(0px)',
+        duration: 0.66,
+        ease: 'power3.out',
+      }, 1.38);
+
+      tl.set(glyphACrisp, { filter: 'none' }, 2.05);
 
       tl.to(glyphIGroup, {
-        x: 0,
-        duration: 0.82,
-        ease: 'expo.inOut',
-      }, 1.06);
+        x: AI_FINAL_DELTAS.deltaI,
+        duration: 0.80,
+        ease: 'power3.inOut',
+        force3D: true,
+      }, 1.28);
 
       tl.to(glyphIStem, {
         morphSVG: {
-          shape: AI_TARGET_PATHS.I,
+          shape: AI_LOCAL_PATHS.iStem,
           type: 'linear',
+          shapeIndex: 0,
         },
-        duration: 0.82,
-        ease: 'expo.inOut',
-      }, 1.06);
+        duration: 0.78,
+        ease: 'power3.inOut',
+      }, 1.28);
 
       tl.to(glyphIDot, {
-        x: AI_DOT_MERGE.dx,
-        y: AI_DOT_MERGE.dy,
-        scaleY: 1.45,
-        opacity: 0,
-        duration: 0.48,
+        morphSVG: {
+          shape: AI_LOCAL_PATHS.iDotCap,
+          type: 'linear',
+          shapeIndex: 0,
+        },
+        duration: 0.54,
         ease: 'power3.inOut',
-      }, 1.06);
+      }, 1.28);
+
+      tl.to(glyphIDot, {
+        opacity: 0,
+        duration: 0.20,
+        ease: 'power2.out',
+      }, 1.72);
 
       tl.to(scaleWrapEl, {
-        scale: 1.34,
-        duration: 0.82,
-        ease: 'expo.inOut',
-      }, 1.06);
+        scale: 1.32,
+        duration: 0.80,
+        ease: 'power3.inOut',
+        force3D: true,
+      }, 1.28);
 
-      // Act 4 (1.92s -> 2.80s): Pixel-exact flight onto #hero-ai-target & clean cross-handoff
+      // Act 3.5 (1.98s -> 2.52s): Diagonal specular glass glint sweep inside 'AI'
+      if (sheenLayer && sheenBar) {
+        tl.set(sheenLayer, { opacity: 1 }, 1.98);
+        tl.fromTo(
+          sheenBar,
+          { x: -100 },
+          {
+            x: 340,
+            duration: 0.54,
+            ease: 'power2.inOut',
+          },
+          1.98
+        );
+        tl.set(sheenLayer, { opacity: 0 }, 2.52);
+      }
+
+      // Act 4 (2.46s -> 3.28s): Pixel-exact flight onto #hero-ai-target (zero Hero remount!)
       tl.add(() => {
         ctx.add(() => {
           setCanSkip(false);
@@ -219,7 +345,7 @@ export default function SplashIntro({ onGlideStart, onComplete }) {
             return;
           }
 
-          const aRect = glyphA.getBoundingClientRect();
+          const aRect = glyphACrisp.getBoundingClientRect();
           const iRect = glyphIStem.getBoundingClientRect();
           const stageRect = stageEl.getBoundingClientRect();
 
@@ -252,7 +378,7 @@ export default function SplashIntro({ onGlideStart, onComplete }) {
 
           act4Tl.to(backdropEl, {
             opacity: 0,
-            duration: 0.66,
+            duration: 0.68,
             ease: 'power2.inOut',
           }, 0);
 
@@ -261,23 +387,24 @@ export default function SplashIntro({ onGlideStart, onComplete }) {
             y: ty,
             scale: targetScale,
             color: targetColor,
-            duration: 0.76,
-            ease: 'expo.inOut',
+            duration: 0.78,
+            ease: 'power4.inOut',
+            force3D: true,
           }, 0);
 
           act4Tl.to(targetEl, {
             opacity: 1,
             duration: 0.14,
             ease: 'power1.out',
-          }, 0.68);
+          }, 0.62);
 
           act4Tl.to(stageEl, {
             opacity: 0,
-            duration: 0.14,
+            duration: 0.12,
             ease: 'power1.out',
-          }, 0.74);
+          }, 0.70);
         });
-      }, 1.92);
+      }, 2.46);
     }, rootRef);
 
     ctxRef.current = ctx;
@@ -328,21 +455,61 @@ export default function SplashIntro({ onGlideStart, onComplete }) {
             role="img"
             aria-label="archie to AI"
           >
-            <path
-              id="glyph-a"
-              d={ARCHIE_GLYPHS.a}
-              fillRule="evenodd"
-            />
+            <defs>
+              <linearGradient id="splash-sheen-grad" x1="0%" y1="0%" x2="100%" y2="28%">
+                <stop offset="0%" stopColor="#ffffff" stopOpacity="0" />
+                <stop offset="35%" stopColor="#ffffff" stopOpacity="0.18" />
+                <stop offset="50%" stopColor="#ffffff" stopOpacity="0.72" />
+                <stop offset="65%" stopColor="#ffffff" stopOpacity="0.16" />
+                <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+              </linearGradient>
+
+              <mask id="splash-ai-sheen-mask">
+                <path d={AI_TARGET_PATHS.A} fill="#ffffff" fillRule="evenodd" />
+                <path d={AI_TARGET_PATHS.I} fill="#ffffff" />
+              </mask>
+            </defs>
+
+            {/* Dual-Layer Optical Liquid a -> A */}
+            <g id="glyph-a-group">
+              <path
+                id="glyph-a"
+                d={ARCHIE_GLYPHS.a}
+                fillRule="evenodd"
+              />
+              <path
+                id="glyph-A-crisp"
+                d={AI_LOCAL_PATHS.A}
+                fillRule="evenodd"
+                style={{ opacity: 0 }}
+              />
+            </g>
+
+            {/* Dissolving Middle & Trailing Letters */}
             <path id="glyph-r" className="glyph-dissolve" d={ARCHIE_GLYPHS.r} />
             <path id="glyph-c" className="glyph-dissolve" d={ARCHIE_GLYPHS.c} />
             <path id="glyph-h" className="glyph-dissolve" d={ARCHIE_GLYPHS.h} fillRule="evenodd" />
 
+            {/* Liquid Centered i -> I */}
             <g id="glyph-i-group">
               <path id="glyph-i-stem" d={ARCHIE_GLYPHS.iStem} />
               <path id="glyph-i-dot" d={ARCHIE_GLYPHS.iDot} />
             </g>
 
             <path id="glyph-e" className="glyph-dissolve" d={ARCHIE_GLYPHS.e} fillRule="evenodd" />
+
+            {/* Masked Diagonal Specular Sheen Strictly Inside Final 'AI' */}
+            <g id="splash-sheen-layer" mask="url(#splash-ai-sheen-mask)" style={{ opacity: 0 }}>
+              <rect
+                id="splash-sheen-bar"
+                x="-110"
+                y="-20"
+                width="110"
+                height="150"
+                fill="url(#splash-sheen-grad)"
+                transform="skewX(-22)"
+              />
+            </g>
           </svg>
         </div>
       </div>

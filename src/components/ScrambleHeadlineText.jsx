@@ -78,26 +78,26 @@ export default function ScrambleHeadlineText({ isIntroGliding = false, isIntroDo
       title="Hover over me!"
     >
       {!isIntroDone ? (
-        <span className="inline-flex items-baseline">
+        <span className="inline">
           <span
-            className={`transition-all duration-700 delay-150 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`inline-block transition-all duration-700 delay-150 ease-[cubic-bezier(0.22,1,0.36,1)] ${
               isIntroGliding ? 'translate-x-0 opacity-100' : '-translate-x-2 opacity-0'
             }`}
           >
-            generative&nbsp;
-          </span>
+            generative
+          </span>{' '}
           <span
             id="hero-ai-target"
             className="inline-block font-semibold opacity-0"
           >
             AI
-          </span>
+          </span>{' '}
           <span
-            className={`transition-all duration-700 delay-150 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`inline-block transition-all duration-700 delay-150 ease-[cubic-bezier(0.22,1,0.36,1)] ${
               isIntroGliding ? 'translate-x-0 opacity-100' : 'translate-x-2 opacity-0'
             }`}
           >
-            &nbsp;projects.
+            projects.
           </span>
         </span>
       ) : (

@@ -53,6 +53,7 @@ html.dark,
     font-optical-sizing: auto;
     letter-spacing: -0.011em;
     scroll-behavior: smooth;
+    scrollbar-gutter: stable;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
