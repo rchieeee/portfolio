@@ -1,4 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import './App.css'
 import BentoGrid from './components/BentoGrid'
 import ClientSideOptimizerDemo from './components/ClientSideOptimizerDemo'
@@ -8,7 +10,6 @@ import ExperienceTimeline from './components/ExperienceTimeline'
 import GithubActivityCard from './components/GithubActivityCard'
 import HeaderNav from './components/HeaderNav'
 import Hero from './components/Hero'
-import ProjectDetailPage from './components/ProjectDetailPage'
 import ProjectShowcase from './components/ProjectShowcase'
 import SplashIntro from './components/SplashIntro'
 import TechRadar from './components/TechRadar'
@@ -29,6 +30,8 @@ import {
 } from './utils/multiplayerArenaService'
 
 const CyberArcadeModal = lazy(() => import('./components/CyberArcadeModal'))
+const loadProjectDetailPage = () => import('./components/ProjectDetailPage')
+const ProjectDetailPage = lazy(loadProjectDetailPage)
 
 function parseProjectSlugFromPath(pathname) {
   const match = String(pathname || '').match(/^\/projects\/([^/]+)\/?$/i)
@@ -223,19 +226,107 @@ export default function App() {
 
   const [themeCooldown, setThemeCooldown] = useState(false)
 
-  const handleSetTheme = (newTheme) => {
+  // Warm lazy ProjectDetailPage chunk while idle so the first route View Transition has zero Suspense flash
+  useEffect(() => {
+    if (activeProjectSlug || typeof window === 'undefined') return undefined
+    let idleId = null
+    let timerId = null
+
+    if (typeof window.requestIdleCallback === 'function') {
+      idleId = window.requestIdleCallback(() => {
+        loadProjectDetailPage().catch(() => {})
+      }, { timeout: 2500 })
+    } else {
+      timerId = window.setTimeout(() => {
+        loadProjectDetailPage().catch(() => {})
+      }, 1500)
+    }
+
+    return () => {
+      if (idleId !== null && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleId)
+      }
+      if (timerId !== null) window.clearTimeout(timerId)
+    }
+  }, [activeProjectSlug])
+
+  const handleSetTheme = (newTheme, triggerEvent) => {
     if (themeCooldown) return
     setThemeCooldown(true)
-    setTimeout(() => {
+    window.setTimeout(() => {
       setThemeCooldown(false)
-    }, 800)
+    }, 560)
 
     sounds.play('toggle')
-    setTheme(newTheme)
     try {
       localStorage.setItem('theme', newTheme)
     } catch {}
+
+    const root = document.documentElement
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    if (typeof document.startViewTransition === 'function' && !prefersReduced) {
+      let x = window.innerWidth - 56
+      let y = 36
+      const rect = triggerEvent?.currentTarget?.getBoundingClientRect?.()
+      if (rect) {
+        x = rect.left + rect.width / 2
+        y = rect.top + rect.height / 2
+      } else if (
+        typeof triggerEvent?.clientX === 'number' &&
+        typeof triggerEvent?.clientY === 'number'
+      ) {
+        x = triggerEvent.clientX
+        y = triggerEvent.clientY
+      }
+
+      const endRadius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      )
+
+      root.setAttribute('data-vt', 'theme')
+      const vt = document.startViewTransition(() => {
+        flushSync(() => setTheme(newTheme))
+        applyTheme(newTheme)
+      })
+
+      vt.ready
+        .then(() => {
+          root.animate(
+            {
+              clipPath: [
+                `circle(0px at ${x}px ${y}px)`,
+                `circle(${endRadius}px at ${x}px ${y}px)`,
+              ],
+            },
+            {
+              duration: 520,
+              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+              pseudoElement: '::view-transition-new(root)',
+            }
+          )
+        })
+        .catch(() => {})
+
+      vt.finished
+        .finally(() => {
+          if (root.getAttribute('data-vt') === 'theme') {
+            root.removeAttribute('data-vt')
+          }
+        })
+        .catch(() => {})
+      return
+    }
+
+    root.classList.add('theme-transitioning')
+    setTheme(newTheme)
     applyTheme(newTheme)
+    window.setTimeout(() => {
+      root.classList.remove('theme-transitioning')
+    }, 360)
   }
 
   const handleToggleSound = () => {
@@ -247,7 +338,9 @@ export default function App() {
   useEffect(() => {
     if (typeof window === 'undefined' || hasUnlockedCommend) return undefined
 
-    const checkNearBottom = () => {
+    let rafId = null
+    const evaluate = () => {
+      rafId = null
       const scrollBottom = window.scrollY + window.innerHeight
       const docHeight = document.documentElement.scrollHeight
       const nearEnd = docHeight > window.innerHeight + 120 && scrollBottom >= docHeight - 380
@@ -260,10 +353,16 @@ export default function App() {
       }
     }
 
-    checkNearBottom()
+    const checkNearBottom = () => {
+      if (rafId !== null) return
+      rafId = window.requestAnimationFrame(evaluate)
+    }
+
+    evaluate()
     window.addEventListener('scroll', checkNearBottom, { passive: true })
     window.addEventListener('resize', checkNearBottom, { passive: true })
     return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId)
       window.removeEventListener('scroll', checkNearBottom)
       window.removeEventListener('resize', checkNearBottom)
     }
@@ -288,16 +387,45 @@ export default function App() {
     }
   }, [activeProjectSlug])
 
-  const handleNavigateToProject = (slug) => {
+  const runRouteTransition = (updateFn) => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    if (typeof document.startViewTransition === 'function' && !prefersReduced) {
+      const root = document.documentElement
+      root.setAttribute('data-vt', 'route')
+      const vt = document.startViewTransition(() => {
+        flushSync(updateFn)
+      })
+      vt.finished
+        .finally(() => {
+          if (root.getAttribute('data-vt') === 'route') {
+            root.removeAttribute('data-vt')
+          }
+        })
+        .catch(() => {})
+      return
+    }
+
+    updateFn()
+  }
+
+  const handleNavigateToProject = async (slug) => {
     if (!activeProjectSlug) {
       homeScrollYRef.current = window.scrollY
     }
+    try {
+      await loadProjectDetailPage()
+    } catch {}
     const targetUrl = `/projects/${slug}`
     if (window.location.pathname !== targetUrl) {
       window.history.pushState({ projectSlug: slug }, '', targetUrl)
     }
-    setActiveProjectSlug(slug)
-    window.scrollTo({ top: 0, behavior: 'auto' })
+    runRouteTransition(() => {
+      setActiveProjectSlug(slug)
+      window.scrollTo({ top: 0, behavior: 'auto' })
+    })
   }
 
   const handleNavigateHome = (hash = '') => {
@@ -305,17 +433,21 @@ export default function App() {
     if (window.location.pathname !== '/' || window.location.hash !== hash) {
       window.history.pushState({}, '', targetUrl)
     }
-    setActiveProjectSlug(null)
+    runRouteTransition(() => {
+      setActiveProjectSlug(null)
+    })
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         if (hash) {
           const targetEl = document.getElementById(hash.replace(/^#/, ''))
           if (targetEl) {
             targetEl.scrollIntoView({ behavior: 'smooth' })
+            ScrollTrigger.refresh()
             return
           }
         }
         window.scrollTo({ top: homeScrollYRef.current || 0, behavior: 'auto' })
+        ScrollTrigger.refresh()
       })
     })
   }
@@ -459,17 +591,19 @@ export default function App() {
       />
 
       {activeProjectSlug ? (
-        <ProjectDetailPage
-          key={activeProjectSlug}
-          slug={activeProjectSlug}
-          onBackHome={handleNavigateHome}
-          onSelectProject={handleNavigateToProject}
-          theme={theme}
-          onSetTheme={handleSetTheme}
-          themeCooldown={themeCooldown}
-          soundEnabled={soundEnabled}
-          onToggleSound={handleToggleSound}
-        />
+        <Suspense fallback={null}>
+          <ProjectDetailPage
+            key={activeProjectSlug}
+            slug={activeProjectSlug}
+            onBackHome={handleNavigateHome}
+            onSelectProject={handleNavigateToProject}
+            theme={theme}
+            onSetTheme={handleSetTheme}
+            themeCooldown={themeCooldown}
+            soundEnabled={soundEnabled}
+            onToggleSound={handleToggleSound}
+          />
+        </Suspense>
       ) : (
         <>
           {showIntro && (
@@ -497,31 +631,31 @@ export default function App() {
               isPortfolioReady={isIntroDone}
               entranceKey={entranceKey}
             />
-            <div data-scroll-reveal className="scroll-reveal">
+            <div data-scroll-reveal className="scroll-reveal perf-section">
               <ProjectShowcase onOpenCaseStudy={handleNavigateToProject} />
             </div>
-            <div data-scroll-reveal className="scroll-reveal">
+            <div data-scroll-reveal className="scroll-reveal perf-section">
               <TechRadar />
             </div>
-            <div data-scroll-reveal className="scroll-reveal">
+            <div data-scroll-reveal className="scroll-reveal perf-section">
               <BentoGrid />
             </div>
-            <div data-scroll-reveal className="scroll-reveal">
+            <div data-scroll-reveal className="scroll-reveal perf-section">
               <ClientSideOptimizerDemo />
             </div>
-            <div data-scroll-reveal className="scroll-reveal">
+            <div data-scroll-reveal className="scroll-reveal perf-section">
               <TechStackFitChecker />
             </div>
-            <div data-scroll-reveal className="scroll-reveal">
+            <div data-scroll-reveal className="scroll-reveal perf-section">
               <ExperienceTimeline />
             </div>
-            <div data-scroll-reveal className="scroll-reveal">
+            <div data-scroll-reveal className="scroll-reveal perf-section">
               <TestimonialsSection />
             </div>
-            <div data-scroll-reveal className="scroll-reveal">
+            <div data-scroll-reveal className="scroll-reveal perf-section">
               <GithubActivityCard />
             </div>
-            <div data-scroll-reveal className="scroll-reveal">
+            <div data-scroll-reveal className="scroll-reveal perf-section">
               <ContactSection />
             </div>
           </main>

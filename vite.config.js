@@ -8,4 +8,34 @@ export default defineConfig({
     tailwindcss(),
     react(),
   ],
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: 'vendor-react',
+              test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+              priority: 30,
+            },
+            {
+              name: 'vendor-gsap',
+              test: /[\\/]node_modules[\\/]gsap[\\/]/,
+              priority: 25,
+            },
+            {
+              name: 'vendor-three',
+              test: /[\\/]node_modules[\\/]three[\\/]/,
+              priority: 20,
+            },
+            {
+              name: 'vendor-icons',
+              test: /[\\/]node_modules[\\/]simple-icons[\\/]/,
+              priority: 15,
+            },
+          ],
+        },
+      },
+    },
+  },
 })

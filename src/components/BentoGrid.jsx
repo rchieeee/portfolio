@@ -1,8 +1,16 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import gsap from 'gsap'
 import { codeSnippets, harnessStages, profile } from '../portfolioData'
 import { sounds } from '../utils/audio'
+import Magnetic from './Magnetic'
 import ScrollTypeText from './ScrollTypeText'
 import SpotlightCard from './SpotlightCard'
+
+const CODE_TABS = [
+  { id: 'frontend', label: 'Frontend' },
+  { id: 'backend', label: 'Backend' },
+  { id: 'aiHarness', label: 'AI' },
+]
 
 export default function BentoGrid() {
   const [activeTab, setActiveTab] = useState('frontend')
@@ -14,6 +22,91 @@ export default function BentoGrid() {
   const [traceCopied, setTraceCopied] = useState(false)
   const [manilaTime, setManilaTime] = useState('')
   const timersRef = useRef([])
+  const tabBarRef = useRef(null)
+  const tabIndicatorRef = useRef(null)
+  const tabBtnRefs = useRef([])
+  const hasMeasuredTabRef = useRef(false)
+  const hasSwitchedCodeRef = useRef(false)
+  const codeRef = useRef(null)
+
+  const syncTabIndicator = useCallback(
+    (immediate = false) => {
+      const indicator = tabIndicatorRef.current
+      const activeIdx = CODE_TABS.findIndex((t) => t.id === activeTab)
+      const activeBtn = tabBtnRefs.current[activeIdx]
+      if (!indicator || !activeBtn) return
+
+      const reduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+      const target = {
+        x: activeBtn.offsetLeft,
+        y: activeBtn.offsetTop,
+        width: activeBtn.offsetWidth,
+        height: activeBtn.offsetHeight,
+      }
+
+      if (immediate || !hasMeasuredTabRef.current || reduced) {
+        gsap.set(indicator, target)
+        hasMeasuredTabRef.current = true
+        return
+      }
+
+      gsap.to(indicator, {
+        ...target,
+        duration: 0.38,
+        ease: 'expo.out',
+        force3D: true,
+        overwrite: 'auto',
+      })
+    },
+    [activeTab]
+  )
+
+  useEffect(() => {
+    syncTabIndicator(false)
+  }, [syncTabIndicator])
+
+  useEffect(() => {
+    const barEl = tabBarRef.current
+    const indicator = tabIndicatorRef.current
+    const codeEl = codeRef.current
+    const handleResize = () => syncTabIndicator(true)
+    window.addEventListener('resize', handleResize)
+
+    let ro
+    if (barEl && typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(handleResize)
+      ro.observe(barEl)
+    }
+
+    return () => {
+      window.removeEventListener('resize', handleResize)
+      ro?.disconnect()
+      if (indicator) gsap.killTweensOf(indicator)
+      if (codeEl) gsap.killTweensOf(codeEl)
+    }
+  }, [syncTabIndicator])
+
+  useEffect(() => {
+    if (!hasSwitchedCodeRef.current) {
+      hasSwitchedCodeRef.current = true
+      return
+    }
+    const codeEl = codeRef.current
+    if (!codeEl) return
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduced) return
+
+    gsap.fromTo(
+      codeEl,
+      { opacity: 0.45, y: 6 },
+      { opacity: 1, y: 0, duration: 0.28, ease: 'power2.out', force3D: true, overwrite: 'auto' }
+    )
+  }, [activeTab])
 
   const clearTimers = () => {
     timersRef.current.forEach((id) => clearTimeout(id))
@@ -136,23 +229,27 @@ export default function BentoGrid() {
               Code Inspector
             </h3>
 
-            {/* Apple Segmented Control */}
-            <div className="apple-segmented inline-flex items-center">
-              {[
-                { id: 'frontend', label: 'Frontend' },
-                { id: 'backend', label: 'Backend' },
-                { id: 'aiHarness', label: 'AI' },
-              ].map((tab) => (
+            {/* Apple Segmented Control with GSAP Sliding Capsule */}
+            <div ref={tabBarRef} className="apple-segmented relative inline-flex items-center">
+              <span
+                ref={tabIndicatorRef}
+                aria-hidden="true"
+                className="pointer-events-none absolute top-0 left-0 rounded-full bg-[#1d1d1f] shadow-xs dark:bg-white"
+              />
+              {CODE_TABS.map((tab, idx) => (
                 <button
                   key={tab.id}
+                  ref={(el) => {
+                    tabBtnRefs.current[idx] = el
+                  }}
                   type="button"
                   onClick={() => {
                     sounds.play('tick')
                     setActiveTab(tab.id)
                   }}
-                  className={`rounded-full px-3.5 py-1 text-[12px] font-medium transition-all cursor-pointer ${
+                  className={`relative z-10 rounded-full px-3.5 py-1 text-[12px] font-medium transition-colors cursor-pointer ${
                     activeTab === tab.id
-                      ? 'bg-[#1d1d1f] text-white shadow-xs dark:bg-white dark:text-[#09090b]'
+                      ? 'text-white dark:text-[#09090b]'
                       : 'text-[#6e6e73] hover:text-[#1d1d1f] dark:text-[#a1a1a6] dark:hover:text-[#f5f5f7]'
                   }`}
                 >
@@ -164,7 +261,7 @@ export default function BentoGrid() {
 
           {/* Code Viewport (Smoked Dark Glass Frame) */}
           <div className="apple-code-scroll my-5 overflow-x-auto rounded-[20px] border border-white/10 bg-[#0d0d10]/92 backdrop-blur-xl p-5 font-mono text-[12.5px] leading-relaxed text-[#f5f5f7]">
-            <pre>
+            <pre ref={codeRef}>
               <code>{codeSnippets[activeTab]}</code>
             </pre>
           </div>
@@ -237,23 +334,25 @@ export default function BentoGrid() {
               </h3>
             </div>
 
-            <button
-              type="button"
-              onClick={handleSimulateHarness}
-              disabled={pipelineStatus === 'running'}
-              className="apple-pill-primary inline-flex items-center gap-2 px-5 py-2.5 text-[13px] cursor-pointer disabled:opacity-75"
-            >
-              {pipelineStatus === 'running' && (
-                <span className="h-1.5 w-1.5 animate-ping rounded-full bg-current" aria-hidden="true" />
-              )}
-              <span className="tabular-nums">
-                {pipelineStatus === 'running'
-                  ? `running stage 0${runningStage ?? 1}...`
-                  : pipelineStatus === 'complete'
-                  ? 're-run'
-                  : 'simulate'}
-              </span>
-            </button>
+            <Magnetic strength={0.22} maxOffset={5}>
+              <button
+                type="button"
+                onClick={handleSimulateHarness}
+                disabled={pipelineStatus === 'running'}
+                className="apple-pill-primary inline-flex items-center gap-2 px-5 py-2.5 text-[13px] cursor-pointer disabled:opacity-75"
+              >
+                {pipelineStatus === 'running' && (
+                  <span className="h-1.5 w-1.5 animate-ping rounded-full bg-current" aria-hidden="true" />
+                )}
+                <span className="tabular-nums">
+                  {pipelineStatus === 'running'
+                    ? `running stage 0${runningStage ?? 1}...`
+                    : pipelineStatus === 'complete'
+                    ? 're-run'
+                    : 'simulate'}
+                </span>
+              </button>
+            </Magnetic>
           </div>
 
           {/* Animated Stage Progress Rail */}

@@ -1,6 +1,16 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import gsap from 'gsap'
 import { profile } from '../portfolioData'
 import { SOUND_PROFILES, sounds } from '../utils/audio'
+import Magnetic from './Magnetic'
+
+const NAV_LINKS = [
+  { id: 'projects', label: 'work' },
+  { id: 'stack', label: 'stack' },
+  { id: 'architecture', label: 'systems' },
+  { id: 'experience', label: 'experience' },
+  { id: 'contact', label: 'contact' },
+]
 
 export default function HeaderNav({
   activeSection,
@@ -14,14 +24,135 @@ export default function HeaderNav({
 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [activeProfile, setActiveProfile] = useState(() => sounds.profile)
+  const [isScrolled, setIsScrolled] = useState(false)
 
-  const navLinks = [
-    { id: 'projects', label: 'work' },
-    { id: 'stack', label: 'stack' },
-    { id: 'architecture', label: 'systems' },
-    { id: 'experience', label: 'experience' },
-    { id: 'contact', label: 'contact' },
-  ]
+  const navRef = useRef(null)
+  const indicatorRef = useRef(null)
+  const linkRefs = useRef([])
+  const hasVisiblePillRef = useRef(false)
+  const progressBarRef = useRef(null)
+
+  const navLinks = NAV_LINKS
+
+  const syncIndicator = useCallback(
+    (immediate = false) => {
+      const indicator = indicatorRef.current
+      if (!indicator) return
+
+      const reduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      const activeIdx = navLinks.findIndex((l) => l.id === activeSection)
+
+      if (activeIdx === -1) {
+        gsap.to(indicator, {
+          opacity: 0,
+          scale: 0.92,
+          duration: immediate || reduced ? 0 : 0.22,
+          ease: 'power2.out',
+          overwrite: 'auto',
+        })
+        hasVisiblePillRef.current = false
+        return
+      }
+
+      const btn = linkRefs.current[activeIdx]
+      if (!btn) return
+
+      const target = {
+        x: btn.offsetLeft,
+        y: btn.offsetTop,
+        width: btn.offsetWidth,
+        height: btn.offsetHeight,
+      }
+
+      if (immediate || reduced || !hasVisiblePillRef.current) {
+        gsap.set(indicator, target)
+        if (immediate || reduced) {
+          gsap.set(indicator, { opacity: 1, scale: 1 })
+        } else {
+          gsap.fromTo(
+            indicator,
+            { opacity: 0, scale: 0.92 },
+            {
+              opacity: 1,
+              scale: 1,
+              duration: 0.26,
+              ease: 'back.out(1.4)',
+              force3D: true,
+              overwrite: 'auto',
+            }
+          )
+        }
+        hasVisiblePillRef.current = true
+        return
+      }
+
+      gsap.to(indicator, {
+        ...target,
+        opacity: 1,
+        scale: 1,
+        duration: 0.42,
+        ease: 'expo.out',
+        force3D: true,
+        overwrite: 'auto',
+      })
+    },
+    [activeSection, navLinks]
+  )
+
+  useEffect(() => {
+    syncIndicator(false)
+  }, [syncIndicator])
+
+  useEffect(() => {
+    const navEl = navRef.current
+    const indicator = indicatorRef.current
+    const handleResize = () => syncIndicator(true)
+    window.addEventListener('resize', handleResize)
+
+    let ro
+    if (navEl && typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(handleResize)
+      ro.observe(navEl)
+    }
+
+    return () => {
+      window.removeEventListener('resize', handleResize)
+      ro?.disconnect()
+      if (indicator) gsap.killTweensOf(indicator)
+    }
+  }, [syncIndicator])
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined
+    let rafId = null
+
+    const updateScroll = () => {
+      rafId = null
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
+      const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll))
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${progress})`
+      }
+      setIsScrolled(window.scrollY > 48)
+    }
+
+    const onScroll = () => {
+      if (rafId !== null) return
+      rafId = window.requestAnimationFrame(updateScroll)
+    }
+
+    updateScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll, { passive: true })
+
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
+  }, [])
 
   const handleNavClick = (id) => {
     sounds.play('press')
@@ -36,9 +167,9 @@ export default function HeaderNav({
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-color-scheme: dark)').matches)
 
-  const toggleThemeMode = () => {
+  const toggleThemeMode = (e) => {
     if (themeCooldown) return
-    onSetTheme(isDark ? 'light' : 'dark')
+    onSetTheme(isDark ? 'light' : 'dark', e)
   }
 
   const handleCycleSoundProfile = () => {
@@ -63,7 +194,13 @@ export default function HeaderNav({
     <>
       {/* ── iOS 26 Floating Dynamic-Island Liquid Glass Navigation ── */}
       <header className="sticky top-3.5 z-40 px-4 sm:px-6">
-        <div className="apple-glass-bar mx-auto flex h-12.5 w-fit max-w-full items-center justify-center gap-3.5 rounded-full px-4 sm:gap-5 sm:px-5 md:gap-6 md:px-6">
+        <div
+          className={`apple-glass-bar relative mx-auto flex w-fit max-w-full items-center justify-center gap-3.5 overflow-hidden rounded-full px-4 transition-[height,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:gap-5 sm:px-5 md:gap-6 md:px-6 ${
+            isScrolled
+              ? 'h-11 shadow-[0_14px_34px_-12px_rgba(0,0,0,0.16)] dark:shadow-[0_18px_42px_-12px_rgba(0,0,0,0.88)]'
+              : 'h-12.5'
+          }`}
+        >
           {/* Left: Clean Apple Wordmark (Scroll to top & replay intro) */}
           <button
             type="button"
@@ -80,19 +217,32 @@ export default function HeaderNav({
 
           <span aria-hidden="true" className="h-4 w-px bg-black/[0.08] dark:bg-white/[0.12]" />
 
-          {/* Center: Desktop Navigation Links */}
-          <nav className="hidden items-center gap-1 md:flex" aria-label="Primary Navigation">
-            {navLinks.map((link) => {
+          {/* Center: Desktop Navigation Links with GSAP Sliding Active Capsule */}
+          <nav
+            ref={navRef}
+            className="relative hidden items-center gap-1 md:flex"
+            aria-label="Primary Navigation"
+          >
+            <span
+              ref={indicatorRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 left-0 rounded-full bg-[#1d1d1f] shadow-xs dark:bg-white"
+              style={{ opacity: 0 }}
+            />
+            {navLinks.map((link, idx) => {
               const isActive = activeSection === link.id
               return (
                 <a
                   key={link.id}
+                  ref={(el) => {
+                    linkRefs.current[idx] = el
+                  }}
                   href={`#${link.id}`}
                   onClick={() => sounds.play('tick')}
-                  className={`rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-all ${
+                  className={`relative z-10 rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors ${
                     isActive
-                      ? 'bg-[#1d1d1f] text-white shadow-xs dark:bg-white dark:text-[#09090b]'
-                      : 'text-[#6e6e73] hover:bg-black/[0.04] hover:text-[#1d1d1f] dark:text-[#a1a1aa] dark:hover:bg-white/[0.08] dark:hover:text-[#f5f5f7]'
+                      ? 'text-white dark:text-[#09090b]'
+                      : 'text-[#6e6e73] hover:text-[#1d1d1f] dark:text-[#a1a1aa] dark:hover:text-[#f5f5f7]'
                   }`}
                 >
                   {link.label}
@@ -106,17 +256,19 @@ export default function HeaderNav({
 
           <div className="flex items-center gap-2">
             {/* Play Arcade Trigger */}
-            <button
-              type="button"
-              onClick={() => {
-                sounds.play('chime')
-                onOpenArcade?.()
-              }}
-              className="apple-glass-well inline-flex cursor-pointer items-center rounded-full px-3 py-1 text-[12px] font-medium text-[#1d1d1f] transition-colors hover:bg-black/[0.06] active:scale-95 dark:text-[#f5f5f7] dark:hover:bg-white/[0.12]"
-              title="Play Cyber Air Hockey"
-            >
-              play
-            </button>
+            <Magnetic strength={0.26} maxOffset={4.5}>
+              <button
+                type="button"
+                onClick={() => {
+                  sounds.play('chime')
+                  onOpenArcade?.()
+                }}
+                className="apple-glass-well inline-flex cursor-pointer items-center rounded-full px-3 py-1 text-[12px] font-medium text-[#1d1d1f] transition-colors hover:bg-black/[0.06] active:scale-95 dark:text-[#f5f5f7] dark:hover:bg-white/[0.12]"
+                title="Play Cyber Air Hockey"
+              >
+                play
+              </button>
+            </Magnetic>
 
 
             {/* Tactile Light/Dark Switch */}
@@ -186,6 +338,18 @@ export default function HeaderNav({
               </svg>
             </button>
           </div>
+
+          {/* Integrated Reading Progress Hairline */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-6 bottom-0 h-[1.5px] overflow-hidden rounded-full bg-black/[0.05] dark:bg-white/[0.08]"
+          >
+            <span
+              ref={progressBarRef}
+              className="block h-full w-full origin-left scale-x-0 rounded-full bg-[#1d1d1f]/45 dark:bg-white/55"
+              style={{ willChange: 'transform' }}
+            />
+          </span>
         </div>
       </header>
 

@@ -152,6 +152,65 @@ html.dark ::selection {
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
   }
 
+  .apple-liquid-card {
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.96) 0%,
+      rgba(246, 247, 251, 0.93) 100%
+    );
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow:
+      0 0 0 1px rgba(15, 23, 42, 0.08),
+      inset 0 1.5px 0 rgba(255, 255, 255, 1),
+      inset 1px 0 0 rgba(255, 255, 255, 0.8),
+      inset 0 -1.5px 0 rgba(15, 23, 42, 0.045),
+      0 26px 56px -22px rgba(15, 23, 42, 0.16),
+      0 6px 16px -6px rgba(15, 23, 42, 0.05);
+  }
+
+  .apple-liquid-card-back {
+    background: linear-gradient(
+      145deg,
+      rgba(252, 252, 254, 0.92) 0%,
+      rgba(242, 244, 248, 0.88) 100%
+    );
+    backdrop-filter: blur(12px) saturate(145%);
+    -webkit-backdrop-filter: blur(12px) saturate(145%);
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    box-shadow:
+      0 0 0 1px rgba(15, 23, 42, 0.07),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      0 16px 34px -18px rgba(15, 23, 42, 0.11);
+  }
+
+  html.dark .apple-liquid-card {
+    background: linear-gradient(
+      145deg,
+      rgba(26, 26, 30, 0.94) 0%,
+      rgba(16, 16, 20, 0.9) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.19);
+    box-shadow:
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.3),
+      inset 1px 0 0 rgba(255, 255, 255, 0.12),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.5),
+      0 32px 68px -18px rgba(0, 0, 0, 0.92);
+  }
+
+  html.dark .apple-liquid-card-back {
+    background: linear-gradient(
+      145deg,
+      rgba(22, 22, 26, 0.86) 0%,
+      rgba(14, 14, 18, 0.82) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.16),
+      0 22px 44px -18px rgba(0, 0, 0, 0.82);
+  }
+
   .apple-glass-chip {
     background: #ffffff;
     border: 1px solid rgba(0, 0, 0, 0.1);
@@ -336,19 +395,49 @@ html.dark ::selection {
   }
 }
 
-/* ── Shutter Curtain View Transitions ── */
-::view-transition-old(root),
-::view-transition-new(root) {
+/* ── Shutter Curtain & Route Depth View Transitions ── */
+@keyframes vtRouteOut {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.99);
+  }
+}
+
+@keyframes vtRouteIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.992);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+html[data-vt='theme']::view-transition-old(root),
+html[data-vt='theme']::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
 }
 
-::view-transition-old(root) {
+html[data-vt='theme']::view-transition-old(root) {
   z-index: 1;
 }
 
-::view-transition-new(root) {
+html[data-vt='theme']::view-transition-new(root) {
   z-index: 99999;
+}
+
+html[data-vt='route']::view-transition-old(root) {
+  animation: vtRouteOut 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html[data-vt='route']::view-transition-new(root) {
+  animation: vtRouteIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* ── Smooth Crossfade Fallback ── */
@@ -527,22 +616,24 @@ html.theme-transitioning *::after {
   }
 }
 
-/* ── Scroll-Choreographed Blur-Rise Spring Reveals ── */
+/* ── Layout/Style Containment for Scroll Performance ── */
+.perf-section {
+  contain: layout style;
+}
+
+/* ── GPU-Composited Scroll-Choreographed Spring Reveals (Zero Blur Raster Jank) ── */
 .scroll-reveal {
   opacity: 0;
-  transform: translateY(22px) scale(0.988);
-  filter: blur(5px);
+  transform: translate3d(0, 14px, 0) scale(0.988);
   transition:
-    opacity 0.78s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.78s cubic-bezier(0.16, 1, 0.3, 1),
-    filter 0.78s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: opacity, transform, filter;
+    opacity 0.68s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.68s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
 }
 
 .scroll-reveal.is-visible {
   opacity: 1;
   transform: none;
-  filter: none;
   will-change: auto;
 }
 
@@ -626,13 +717,11 @@ html.theme-transitioning *::after {
 @keyframes kineticBlurRise {
   0% {
     opacity: 0;
-    transform: translateY(14px) scale(0.985);
-    filter: blur(6px);
+    transform: translate3d(0, 14px, 0) scale(0.988);
   }
   100% {
     opacity: 1;
     transform: none;
-    filter: none;
   }
 }
 
@@ -668,13 +757,11 @@ html.theme-transitioning *::after {
 @keyframes cascadeTypeIn {
   0% {
     opacity: 0;
-    transform: translateY(14px) scale(0.985);
-    filter: blur(4px);
+    transform: translate3d(0, 14px, 0) scale(0.988);
   }
   100% {
     opacity: 1;
     transform: none;
-    filter: none;
   }
 }
 
@@ -684,4 +771,159 @@ html.theme-transitioning *::after {
 
 .scroll-reveal.is-visible .cascade-child {
   animation: cascadeTypeIn 0.54s cubic-bezier(0.16, 1, 0.3, 1) var(--cascade-delay, 0ms) both;
+}
+
+/* ── Interactive Motion Primitives (Magnetic, Arrow Shear, Copy Morph) ── */
+.magnetic-wrap {
+  will-change: transform;
+}
+
+.arrow-shear,
+.arrow-down-shear {
+  display: inline-block;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .arrow-shear {
+  transform: translate3d(2.5px, -2.5px, 0);
+}
+
+.group:hover .arrow-down-shear {
+  transform: translate3d(0, 2.5px, 0);
+}
+
+@keyframes checkStrokeDraw {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes copyPillPop {
+  0% {
+    transform: scale(0.94);
+  }
+  55% {
+    transform: scale(1.035);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.copy-check-path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 0;
+  animation: checkStrokeDraw 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.copy-pill-confirmed {
+  animation: copyPillPop 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ── Commend Odometer Sparks & Milestone Shockwave ── */
+@keyframes commendSparkBurst {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.4) rotate(0deg);
+  }
+  20% {
+    opacity: 0.95;
+    transform: translate3d(calc(var(--sx) * 0.35), calc(var(--sy) * 0.35), 0) scale(1) rotate(calc(var(--sr) * 0.4));
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--sx), var(--sy), 0) scale(0.15) rotate(var(--sr));
+  }
+}
+
+.commend-spark {
+  animation: commendSparkBurst 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes commendRingWave {
+  0% {
+    opacity: 0.42;
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.22);
+  }
+}
+
+.commend-ring-wave {
+  animation: commendRingWave 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes commendGlintSweep {
+  0% {
+    opacity: 0;
+    transform: translate3d(-140%, 0, 0) skewX(-22deg);
+  }
+  25% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(240%, 0, 0) skewX(-22deg);
+  }
+}
+
+.commend-glint-bar {
+  animation: commendGlintSweep 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes heartFloatDrift {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.35) rotate(0deg);
+  }
+  18% {
+    opacity: 0.92;
+    transform: translate3d(var(--hsway), calc(var(--hy) * 0.25), 0) scale(1.05) rotate(calc(var(--hr) * 0.4));
+  }
+  62% {
+    opacity: 0.72;
+    transform: translate3d(var(--hx), calc(var(--hy) * 0.68), 0) scale(0.95) rotate(calc(var(--hr) * 0.8));
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--hx) * 1.15), var(--hy), 0) scale(0.55) rotate(var(--hr));
+  }
+}
+
+.heart-float-particle {
+  animation: heartFloatDrift 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-vt='route']::view-transition-old(root),
+  html[data-vt='route']::view-transition-new(root) {
+    animation: none;
+  }
+
+  .copy-pill-confirmed,
+  .copy-check-path {
+    animation: none;
+  }
+
+  .commend-spark,
+  .commend-ring-wave,
+  .commend-glint-bar,
+  .heart-float-particle {
+    animation: none;
+    display: none;
+  }
+
+  .group:hover .arrow-shear,
+  .group:hover .arrow-down-shear {
+    transform: none;
+  }
 }

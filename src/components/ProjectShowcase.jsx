@@ -1,11 +1,15 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { projects } from '../portfolioData'
 import { sounds } from '../utils/audio'
-import { preloadImage } from '../utils/imageCache'
+import { preloadImage, scheduleIdlePreload } from '../utils/imageCache'
+import Magnetic from './Magnetic'
 import ScrollTypeText from './ScrollTypeText'
-import SpotlightCard from './SpotlightCard'
 import TechBrandIcon from './TechBrandIcon'
+
+gsap.registerPlugin(ScrollTrigger)
 
 const ICON_LABELS = {
   nextjs: 'Next.js',
@@ -206,14 +210,159 @@ function ProjectIconStrip({ iconIds = [] }) {
   )
 }
 
-function MacWindowProjectCard({ project, indexNum, onOpenCaseStudy, onPreviewScreens }) {
+function getCarouselSlotClasses(frameIdx, activeIdx, total, isHovered) {
+  const offset = (frameIdx - activeIdx + total) % total
+
+  // Front Main Screen
+  if (offset === 0) {
+    return isHovered
+      ? 'z-30 w-[84%] -translate-x-1/2 -translate-y-[53%] scale-[1.03] rotate-0 opacity-100 shadow-[0_28px_60px_-16px_rgba(0,0,0,0.5)]'
+      : 'z-20 w-[84%] -translate-x-1/2 -translate-y-1/2 scale-100 rotate-0 opacity-100 shadow-[0_24px_50px_-16px_rgba(0,0,0,0.42)]'
+  }
+
+  // Back-Right Slot
+  if (offset === 1) {
+    return isHovered
+      ? 'z-10 w-[74%] -translate-x-[26%] -translate-y-[52%] scale-[0.91] rotate-[8deg] opacity-95 shadow-xl'
+      : 'z-10 w-[74%] -translate-x-[42%] -translate-y-[49%] scale-[0.86] rotate-[5deg] opacity-80 shadow-lg'
+  }
+
+  // Back-Left Slot (when 3+ frames exist)
+  if (total >= 3 && offset === total - 1) {
+    return isHovered
+      ? 'z-10 w-[74%] -translate-x-[74%] -translate-y-[52%] scale-[0.91] -rotate-[8deg] opacity-95 shadow-xl'
+      : 'z-10 w-[74%] -translate-x-[58%] -translate-y-[49%] scale-[0.86] -rotate-[5deg] opacity-80 shadow-lg'
+  }
+
+  // Additional hidden frames tucked behind center so carousel cycles seamlessly
+  return 'z-0 w-[68%] -translate-x-1/2 -translate-y-[48%] scale-[0.78] rotate-0 opacity-0 pointer-events-none'
+}
+
+function EditorialProjectRow({
+  project,
+  indexNum,
+  reversed,
+  onOpenCaseStudy,
+  onPreviewScreens,
+}) {
   const meta = getWindowMeta(project)
   const frames = useMemo(() => buildProjectFrames(project), [project])
-  const coverFrame = frames[0]
-  const leftFanFrame = frames[1]
-  const rightFanFrame = frames[2]
+  const total = frames.length
   const href = `/projects/${project.slug}`
   const hasLive = isRealLiveUrl(project)
+
+  const [isDeckHovered, setIsDeckHovered] = useState(false)
+  const [activeIdx, setActiveIdx] = useState(0)
+  const [hoveredSide, setHoveredSide] = useState(null) // null | 'left' | 'right'
+  const loopTimerRef = useRef(null)
+  const hasPlayedRowHoverRef = useRef(false)
+  const rowRef = useRef(null)
+  const deckParallaxRef = useRef(null)
+  const copyParallaxRef = useRef(null)
+
+  useEffect(() => {
+    const rowEl = rowRef.current
+    const deckEl = deckParallaxRef.current
+    const copyEl = copyParallaxRef.current
+    if (!rowEl || !deckEl || !copyEl || typeof window === 'undefined') return undefined
+
+    const mm = gsap.matchMedia()
+    mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
+      gsap.fromTo(
+        deckEl,
+        { y: 26, scale: 0.96, rotateY: reversed ? -3 : 3 },
+        {
+          y: -22,
+          scale: 1.015,
+          rotateY: reversed ? 2.5 : -2.5,
+          ease: 'none',
+          force3D: true,
+          scrollTrigger: {
+            trigger: rowEl,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 0.65,
+          },
+        }
+      )
+
+      gsap.fromTo(
+        copyEl,
+        { y: -8 },
+        {
+          y: 12,
+          ease: 'none',
+          force3D: true,
+          scrollTrigger: {
+            trigger: rowEl,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 0.65,
+          },
+        }
+      )
+    })
+
+    return () => mm.revert()
+  }, [reversed])
+
+  const clearLoop = () => {
+    if (loopTimerRef.current) {
+      window.clearInterval(loopTimerRef.current)
+      loopTimerRef.current = null
+    }
+  }
+
+  useEffect(() => clearLoop, [])
+
+  const cycleBy = (step) => {
+    if (total <= 1) return
+    setActiveIdx((prev) => (prev + step + total) % total)
+    sounds.play('cardFlip')
+  }
+
+  const startSideLoop = (side) => {
+    if (total <= 1) return
+    prefetchProjectFrames(project)
+    setIsDeckHovered(true)
+    setHoveredSide(side)
+    clearLoop()
+
+    const step = side === 'right' ? 1 : -1
+    cycleBy(step)
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!prefersReduced) {
+      loopTimerRef.current = window.setInterval(() => {
+        setActiveIdx((prev) => (prev + step + total) % total)
+        sounds.play('cardFlip')
+      }, 820)
+    }
+  }
+
+  const stopSideLoop = () => {
+    clearLoop()
+    setHoveredSide(null)
+  }
+
+  const handleDeckEnter = () => {
+    prefetchProjectFrames(project)
+    setIsDeckHovered(true)
+    if (!hasPlayedRowHoverRef.current) {
+      hasPlayedRowHoverRef.current = true
+      sounds.play('hover')
+    }
+  }
+
+  const handleDeckLeave = () => {
+    clearLoop()
+    setHoveredSide(null)
+    setIsDeckHovered(false)
+    setActiveIdx(0)
+    hasPlayedRowHoverRef.current = false
+  }
 
   const handleOpen = (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button === 1) return
@@ -222,163 +371,192 @@ function MacWindowProjectCard({ project, indexNum, onOpenCaseStudy, onPreviewScr
     onOpenCaseStudy(project.slug)
   }
 
-  const handlePreview = (e) => {
+  const handlePreview = (e, initialIdx = 0) => {
     e.preventDefault()
     e.stopPropagation()
     prefetchProjectFrames(project)
     sounds.play('toggle')
-    onPreviewScreens(project)
+    onPreviewScreens(project, initialIdx)
   }
 
   return (
-    <SpotlightCard
-      interactive
-      onMouseEnter={() => prefetchProjectFrames(project)}
-      onFocus={() => prefetchProjectFrames(project)}
-      className="group relative flex h-full flex-col overflow-hidden rounded-[24px] p-0"
+    <article
+      ref={rowRef}
+      onMouseEnter={() => {
+        if (!hasPlayedRowHoverRef.current) {
+          hasPlayedRowHoverRef.current = true
+          sounds.play('hover')
+        }
+      }}
+      onMouseLeave={() => {
+        hasPlayedRowHoverRef.current = false
+      }}
+      className="grid grid-cols-1 items-center gap-8 md:grid-cols-12 md:gap-10 lg:gap-14"
     >
-      {/* Layer 1: Minimalist macOS Frosted Window Chrome Bar */}
-      <div className="flex items-center justify-between gap-2 border-b border-black/[0.06] bg-black/[0.018] px-3.5 py-2 dark:border-white/[0.08] dark:bg-white/[0.02]">
-        <div className="flex shrink-0 items-center gap-1.5" aria-hidden="true">
-          <span className="h-2.5 w-2.5 rounded-full bg-black/[0.14] transition-colors duration-300 group-hover:bg-[#ff5f57] dark:bg-white/[0.18]" />
-          <span className="h-2.5 w-2.5 rounded-full bg-black/[0.14] transition-colors duration-300 group-hover:bg-[#febc2e] dark:bg-white/[0.18]" />
-          <span className="h-2.5 w-2.5 rounded-full bg-black/[0.14] transition-colors duration-300 group-hover:bg-[#28c840] dark:bg-white/[0.18]" />
-        </div>
+      {/* Interactive Looping 3-Slot Screen Carousel (First in DOM for mobile; alternates on desktop) */}
+      <div
+        className={`md:col-span-6 ${reversed ? 'md:order-2' : 'md:order-1'}`}
+        style={{ perspective: '1100px' }}
+      >
+        <div ref={deckParallaxRef} style={{ willChange: 'transform' }}>
+          <div
+            role="group"
+            aria-label={`${meta.shortTitle} product screens`}
+          onMouseEnter={handleDeckEnter}
+          onMouseLeave={handleDeckLeave}
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget)) {
+              handleDeckLeave()
+            }
+          }}
+          className="relative mx-auto flex aspect-[16/10] w-full max-w-[460px] items-center justify-center overflow-visible py-3 sm:py-5"
+        >
+          {/* Soft Neutral Ground Shadow */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-1 left-1/2 h-9 w-[66%] -translate-x-1/2 rounded-full bg-black/[0.08] blur-2xl dark:bg-white/[0.045]"
+          />
 
-        <span className="apple-glass-well inline-flex min-w-0 max-w-[205px] items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium text-[#6e6e73] dark:text-[#a1a1a6]">
-          {hasLive && (
-            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#34c759]" aria-hidden="true" />
+          {/* All Project Screens (circularly mapped to Front / Back-Right / Back-Left / Hidden) */}
+          {frames.map((frame, idx) => {
+            const isFront = idx === activeIdx
+            return (
+              <button
+                key={frame.id}
+                type="button"
+                tabIndex={isFront ? 0 : -1}
+                aria-hidden={!isFront}
+                onMouseEnter={stopSideLoop}
+                onFocus={() => {
+                  prefetchProjectFrames(project)
+                  setIsDeckHovered(true)
+                  stopSideLoop()
+                }}
+                onClick={(e) => handlePreview(e, idx)}
+                aria-label={`Preview ${frame.label} screen for ${meta.shortTitle}`}
+                className={`macos-fan-layer absolute top-1/2 left-1/2 flex aspect-video cursor-pointer items-center justify-center overflow-hidden rounded-[18px] bg-[#0b0b0e] p-1.5 ring-1 ring-black/[0.12] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/25 dark:ring-white/[0.18] dark:focus-visible:ring-white/30 ${getCarouselSlotClasses(
+                  idx,
+                  activeIdx,
+                  total,
+                  isDeckHovered
+                )}`}
+              >
+                <img
+                  src={frame.src}
+                  alt={idx === 0 ? `${meta.shortTitle} display cover` : `${meta.shortTitle} ${frame.label}`}
+                  loading={idx === 0 ? 'eager' : 'lazy'}
+                  decoding="async"
+                  className="max-h-full max-w-full rounded-[12px] object-contain"
+                />
+
+                {/* Active Screen Glass Pill Hint (Desktop Hover) */}
+                {isFront && (
+                  <span
+                    aria-hidden="true"
+                    className={`apple-glass-bar pointer-events-none absolute bottom-2.5 left-1/2 hidden -translate-x-1/2 items-center rounded-full bg-black/68 px-3 py-1 text-[11px] font-medium whitespace-nowrap text-white ring-1 ring-white/20 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:inline-flex ${
+                      isDeckHovered
+                        ? 'translate-y-0 opacity-100'
+                        : 'translate-y-1.5 opacity-0'
+                    }`}
+                  >
+                    {frame.label} · {activeIdx + 1}/{total}
+                  </span>
+                )}
+              </button>
+            )
+          })}
+
+          {/* Stationary Back-Left & Back-Right Hover/Click Cycle Flanks */}
+          {total > 1 && (
+            <>
+              <button
+                type="button"
+                aria-label={`Cycle ${meta.shortTitle} screens backward`}
+                onMouseEnter={() => startSideLoop('left')}
+                onMouseLeave={stopSideLoop}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  cycleBy(-1)
+                }}
+                className={`absolute inset-y-2 left-0 z-40 w-[22%] cursor-pointer bg-transparent focus-visible:outline-none ${
+                  hoveredSide === 'left' ? 'pointer-events-auto' : ''
+                }`}
+              />
+              <button
+                type="button"
+                aria-label={`Cycle ${meta.shortTitle} screens forward`}
+                onMouseEnter={() => startSideLoop('right')}
+                onMouseLeave={stopSideLoop}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  cycleBy(1)
+                }}
+                className={`absolute inset-y-2 right-0 z-40 w-[22%] cursor-pointer bg-transparent focus-visible:outline-none ${
+                  hoveredSide === 'right' ? 'pointer-events-auto' : ''
+                }`}
+              />
+            </>
           )}
-          <span className="truncate">{meta.runtimeBadge}</span>
-        </span>
-
-        <span className="shrink-0 text-[11px] font-medium text-[#86868b] tabular-nums dark:text-[#71717a]">
-          {indexNum} · {project.year}
-        </span>
+        </div>
+        </div>
       </div>
 
-      {/* Layer 2: Interactive Stacked Photo Fan Stage (~10% tighter vertical & horizontal proportion) */}
-      <div className="relative overflow-hidden border-b border-black/[0.06] bg-[#f4f4f7] px-3.5 pt-4 pb-5 sm:px-5 sm:pt-5 sm:pb-6 dark:border-white/[0.08] dark:bg-[#0b0b0e]">
-        <div className="relative mx-auto flex aspect-[16/9] w-full max-w-[385px] items-center justify-center">
-          {/* Back-Left Stacked UI Screen */}
-          {leftFanFrame && (
-            <div
-              aria-hidden="true"
-              className="macos-fan-layer pointer-events-none absolute top-1/2 left-1/2 z-0 aspect-video w-[72%] -translate-x-1/2 -translate-y-1/2 scale-[0.88] overflow-hidden rounded-[14px] bg-[#0b0b0e] p-1 opacity-70 shadow-lg ring-1 ring-black/[0.1] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-x-[69%] group-hover:-translate-y-[55%] group-hover:-rotate-[7deg] group-hover:scale-[0.93] group-hover:opacity-95 dark:ring-white/[0.14]"
-            >
-              <img
-                src={leftFanFrame.src}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                className="h-full w-full rounded-[10px] object-contain"
-              />
-            </div>
-          )}
-
-          {/* Back-Right Stacked UI Screen */}
-          {rightFanFrame && (
-            <div
-              aria-hidden="true"
-              className="macos-fan-layer pointer-events-none absolute top-1/2 left-1/2 z-0 aspect-video w-[72%] -translate-x-1/2 -translate-y-1/2 scale-[0.88] overflow-hidden rounded-[14px] bg-[#0b0b0e] p-1 opacity-70 shadow-lg ring-1 ring-black/[0.1] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-x-[31%] group-hover:-translate-y-[55%] group-hover:rotate-[7deg] group-hover:scale-[0.93] group-hover:opacity-95 dark:ring-white/[0.14]"
-            >
-              <img
-                src={rightFanFrame.src}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                className="h-full w-full rounded-[10px] object-contain"
-              />
-            </div>
-          )}
-
-          {/* Front Center Studio Frame */}
-          {coverFrame && (
-            <div className="macos-fan-layer relative z-10 flex aspect-video w-[84%] items-center justify-center overflow-hidden rounded-[16px] bg-[#0b0b0e] p-1.5 shadow-[0_20px_44px_-14px_rgba(0,0,0,0.45)] ring-1 ring-black/[0.1] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1.5 group-hover:scale-[1.02] dark:ring-white/[0.16]">
-              <img
-                src={coverFrame.src}
-                alt={`${meta.shortTitle} display cover`}
-                loading="eager"
-                decoding="async"
-                className="max-h-full max-w-full rounded-[11px] object-contain"
-              />
-            </div>
-          )}
+      {/* Unboxed Editorial Copy Column */}
+      <div className={`md:col-span-6 ${reversed ? 'md:order-1' : 'md:order-2'}`}>
+        <div ref={copyParallaxRef} style={{ willChange: 'transform' }}>
+        <div className="flex flex-wrap items-center gap-2 text-[12px] font-medium text-[#6e6e73] dark:text-[#a1a1a6]">
+          <span className="text-[#86868b] tabular-nums dark:text-[#71717a]">
+            {indexNum} · {project.year}
+          </span>
+          <span aria-hidden="true" className="text-[#86868b]/60">
+            ·
+          </span>
+          <span>{project.category}</span>
         </div>
 
-        {/* Floating Liquid Glass Action Capsule (Desktop Hover) */}
-        <div className="apple-glass-bar pointer-events-none absolute bottom-3 left-1/2 z-30 hidden -translate-x-1/2 translate-y-2 items-center gap-1 rounded-full px-1.5 py-1 opacity-0 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100 sm:flex">
-          <button
-            type="button"
-            onClick={handlePreview}
-            className="cursor-pointer rounded-full px-2.5 py-1 text-[11.5px] font-medium whitespace-nowrap text-[#1d1d1f] transition-colors hover:bg-black/[0.06] dark:text-[#f5f5f7] dark:hover:bg-white/[0.1]"
-          >
-            preview screens
-          </button>
-
+        <h3 className="mt-2 text-[24px] font-semibold leading-[1.14] tracking-[-0.028em] text-[#1d1d1f] sm:text-[28px] dark:text-[#f5f5f7]">
           <a
             href={href}
             onClick={handleOpen}
-            className="rounded-full bg-[#1d1d1f] px-3 py-1 text-[11.5px] font-medium whitespace-nowrap text-white transition-transform hover:scale-[1.02] dark:bg-white dark:text-[#09090b]"
+            className="transition-opacity hover:opacity-75 focus-visible:outline-none focus-visible:underline"
           >
-            case study ↗
+            {meta.shortTitle}
           </a>
+        </h3>
 
-          {hasLive && (
-            <a
-              href={project.liveUrl}
-              target="_blank"
-              rel="noreferrer"
-              onClick={(e) => {
-                e.stopPropagation()
-                sounds.play('tick')
-              }}
-              className="rounded-full px-2.5 py-1 text-[11.5px] font-medium whitespace-nowrap text-[#1d1d1f] transition-colors hover:bg-black/[0.06] dark:text-[#f5f5f7] dark:hover:bg-white/[0.1]"
-            >
-              live ↗
-            </a>
-          )}
-        </div>
-      </div>
+        <p className="mt-3 max-w-[44ch] text-[15px] leading-[1.6] text-[#6e6e73] dark:text-[#a1a1a6]">
+          {meta.hook}
+        </p>
 
-      {/* Layer 3: Crisp Editorial Copy & Real Tech Footer */}
-      <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
-        <div>
-          <span className="block text-[11.5px] font-medium text-[#6e6e73] dark:text-[#a1a1a6]">
-            {project.category}
-          </span>
-
-          <h3 className="mt-1 text-[19px] font-semibold leading-[1.18] tracking-[-0.025em] text-[#1d1d1f] sm:text-[21px] dark:text-[#f5f5f7]">
-            <a
-              href={href}
-              onClick={handleOpen}
-              className="after:absolute after:inset-0 after:z-20 focus-visible:outline-none"
-            >
-              {meta.shortTitle}
-            </a>
-          </h3>
-
-          <p className="mt-1.5 text-[13.5px] leading-[1.52] text-[#6e6e73] sm:text-[14px] dark:text-[#a1a1a6]">
-            {meta.hook}
-          </p>
-
-          <div className="mt-3 flex items-center gap-2 text-[11.5px] font-medium text-[#1d1d1f] dark:text-[#f5f5f7]">
-            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#34c759]" aria-hidden="true" />
-            <span className="truncate">{meta.proof}</span>
-          </div>
+        <div className="mt-4 inline-flex items-center gap-2 text-[12.5px] font-medium text-[#1d1d1f] dark:text-[#f5f5f7]">
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#34c759]" aria-hidden="true" />
+          <span>{meta.proof}</span>
         </div>
 
-        <div className="relative z-30 mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-black/[0.06] pt-3 dark:border-white/[0.08]">
+        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
           <ProjectIconStrip iconIds={meta.icons} />
 
-          <div className="flex shrink-0 items-center gap-2.5 text-[12.5px] font-medium">
-            <button
-              type="button"
-              onClick={handlePreview}
-              className="apple-glass-well cursor-pointer rounded-full px-2.5 py-1 text-[11.5px] font-medium whitespace-nowrap text-[#1d1d1f] transition-colors hover:bg-black/[0.08] dark:text-[#f5f5f7] dark:hover:bg-white/[0.12]"
-            >
-              screens
-            </button>
+          <div className="flex flex-wrap items-center gap-2.5 text-[12.5px] font-medium">
+            <Magnetic strength={0.22} maxOffset={5}>
+              <a
+                href={href}
+                onClick={handleOpen}
+                className="apple-pill-primary group inline-flex items-center gap-1.5 px-4 py-1.5 text-[12.5px] whitespace-nowrap"
+              >
+                <span>case study</span>
+                <span className="arrow-shear" aria-hidden="true">↗</span>
+              </a>
+            </Magnetic>
+
+            <Magnetic strength={0.22} maxOffset={5}>
+              <button
+                type="button"
+                onClick={handlePreview}
+                className="apple-pill-secondary cursor-pointer rounded-full px-3.5 py-1.5 text-[12.5px] whitespace-nowrap"
+              >
+                screens
+              </button>
+            </Magnetic>
 
             {hasLive && (
               <a
@@ -389,9 +567,10 @@ function MacWindowProjectCard({ project, indexNum, onOpenCaseStudy, onPreviewScr
                   e.stopPropagation()
                   sounds.play('tick')
                 }}
-                className="whitespace-nowrap text-[#1d1d1f] transition-opacity hover:opacity-70 dark:text-[#f5f5f7]"
+                className="group inline-flex items-center gap-0.5 whitespace-nowrap px-1 text-[#1d1d1f] transition-opacity hover:opacity-70 dark:text-[#f5f5f7]"
               >
-                Live ↗
+                <span>Live</span>
+                <span className="arrow-shear" aria-hidden="true">↗</span>
               </a>
             )}
 
@@ -404,30 +583,34 @@ function MacWindowProjectCard({ project, indexNum, onOpenCaseStudy, onPreviewScr
                   e.stopPropagation()
                   sounds.play('tick')
                 }}
-                className="whitespace-nowrap text-[#6e6e73] transition-colors hover:text-[#1d1d1f] dark:text-[#a1a1a6] dark:hover:text-[#f5f5f7]"
+                className="group inline-flex items-center gap-0.5 whitespace-nowrap px-1 text-[#6e6e73] transition-colors hover:text-[#1d1d1f] dark:text-[#a1a1a6] dark:hover:text-[#f5f5f7]"
               >
-                GitHub ↗
+                <span>GitHub</span>
+                <span className="arrow-shear" aria-hidden="true">↗</span>
               </a>
             ) : !hasLive ? (
-              <span className="whitespace-nowrap text-[#86868b] dark:text-[#6e6e73]">Private</span>
+              <span className="whitespace-nowrap px-1 text-[#86868b] dark:text-[#6e6e73]">
+                Private
+              </span>
             ) : null}
           </div>
         </div>
+        </div>
       </div>
-    </SpotlightCard>
+    </article>
   )
 }
 
-function ProjectPreviewSheet({ project, onClose, onOpenCaseStudy }) {
-  const [frameIdx, setFrameIdx] = useState(0)
+function ProjectPreviewSheet({ project, initialFrameIdx = 0, onClose, onOpenCaseStudy }) {
+  const [frameIdx, setFrameIdx] = useState(initialFrameIdx)
   const frames = useMemo(() => (project ? buildProjectFrames(project) : []), [project])
 
   useEffect(() => {
-    setFrameIdx(0)
+    setFrameIdx(initialFrameIdx)
     if (project) {
       prefetchProjectFrames(project)
     }
-  }, [project])
+  }, [project, initialFrameIdx])
 
   useEffect(() => {
     if (!project) return undefined
@@ -627,7 +810,7 @@ function ProjectPreviewSheet({ project, onClose, onOpenCaseStudy }) {
 }
 
 export default function ProjectShowcase({ onOpenCaseStudy }) {
-  const [previewProject, setPreviewProject] = useState(null)
+  const [previewState, setPreviewState] = useState(null)
   const [showMore, setShowMore] = useState(false)
   const [hasExpanded, setHasExpanded] = useState(false)
 
@@ -647,6 +830,24 @@ export default function ProjectShowcase({ onOpenCaseStudy }) {
     [orderedProjects]
   )
 
+  useEffect(() => {
+    const urls = featuredList.flatMap((p) =>
+      buildProjectFrames(p).map((frame) => frame.src)
+    )
+    return scheduleIdlePreload(urls)
+  }, [featuredList])
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      ScrollTrigger.refresh()
+    }, 520)
+    return () => window.clearTimeout(timer)
+  }, [showMore])
+
+  const handleOpenPreview = (project, initialFrameIdx = 0) => {
+    setPreviewState({ project, initialFrameIdx })
+  }
+
   const handleToggleMore = () => {
     sounds.play('toggle')
     if (!hasExpanded) {
@@ -658,63 +859,66 @@ export default function ProjectShowcase({ onOpenCaseStudy }) {
   return (
     <section id="projects" className="py-16 sm:py-24">
       {/* Clean Editorial Section Header */}
-      <div className="mb-8 max-w-xl sm:mb-10">
+      <div className="mb-12 max-w-xl sm:mb-16">
         <span className="apple-eyebrow block">selected work</span>
         <h2 className="apple-h2 mt-1.5">
           <ScrollTypeText text="built to ship." />
         </h2>
         <p className="mt-2.5 text-[15px] leading-[1.55] text-[#6e6e73] dark:text-[#a1a1a6]">
-          Shipped web, mobile, and AI applications — hover any macOS window to fan out real product screens.
+          Shipped web, mobile, and AI applications — hover any stack to fan out real product screens.
         </p>
       </div>
 
-      {/* macOS Frosted Window Bento Grid (~10% sleeker max-width) */}
-      <div className="mx-auto grid max-w-[59.5rem] grid-cols-1 gap-5 md:grid-cols-2">
+      {/* Borderless Alternating Editorial Rows */}
+      <div className="mx-auto flex max-w-[63rem] flex-col gap-16 sm:gap-24 lg:gap-28">
         {featuredList.map((project, idx) => (
-          <MacWindowProjectCard
+          <EditorialProjectRow
             key={project.id}
             project={project}
             indexNum={`0${idx + 1}`}
+            reversed={idx % 2 === 1}
             onOpenCaseStudy={onOpenCaseStudy}
-            onPreviewScreens={setPreviewProject}
+            onPreviewScreens={handleOpenPreview}
           />
         ))}
       </div>
 
-      {/* Expandable "see more projects" Accordion (PNP-CCACGI & CloudZone POS) */}
+      {/* Expandable "see more" Accordion (PNP-CCACGI & CloudZone POS) */}
       {moreList.length > 0 && (
-        <div className="mt-9">
+        <div className="mt-16 sm:mt-20">
           <div className="flex justify-center">
-            <button
-              type="button"
-              onClick={handleToggleMore}
-              onMouseEnter={() => moreList.forEach(prefetchProjectFrames)}
-              onFocus={() => moreList.forEach(prefetchProjectFrames)}
-              aria-expanded={showMore}
-              aria-controls="more-projects-panel"
-              className="apple-pill-secondary group inline-flex cursor-pointer items-center gap-2.5 px-5 py-2.5 text-[13.5px]"
-            >
-              <span>{showMore ? 'show fewer projects' : 'see more projects'}</span>
-              <span className="apple-glass-well rounded-full px-2 py-0.5 text-[11px] font-medium text-[#515158] tabular-nums dark:text-[#a1a1aa]">
-                +{moreList.length}
-              </span>
-              <svg
-                className={`h-3.5 w-3.5 text-[#76767e] transition-transform duration-300 group-hover:text-[#111114] dark:text-[#71717a] dark:group-hover:text-[#f5f5f7] ${
-                  showMore ? 'rotate-180' : ''
-                }`}
-                viewBox="0 0 16 16"
-                fill="none"
-                aria-hidden="true"
+            <Magnetic strength={0.2} maxOffset={5}>
+              <button
+                type="button"
+                onClick={handleToggleMore}
+                onMouseEnter={() => moreList.forEach(prefetchProjectFrames)}
+                onFocus={() => moreList.forEach(prefetchProjectFrames)}
+                aria-expanded={showMore}
+                aria-controls="more-projects-panel"
+                className="apple-pill-secondary group inline-flex cursor-pointer items-center gap-2.5 px-5 py-2.5 text-[13.5px]"
               >
-                <path
-                  d="M4 6l4 4 4-4"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
+                <span>{showMore ? 'show fewer' : 'see more'}</span>
+                <span className="apple-glass-well rounded-full px-2 py-0.5 text-[11px] font-medium text-[#515158] tabular-nums dark:text-[#a1a1aa]">
+                  +{moreList.length}
+                </span>
+                <svg
+                  className={`h-3.5 w-3.5 text-[#76767e] transition-transform duration-300 group-hover:text-[#111114] dark:text-[#71717a] dark:group-hover:text-[#f5f5f7] ${
+                    showMore ? 'rotate-180' : ''
+                  }`}
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M4 6l4 4 4-4"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
+            </Magnetic>
           </div>
 
           <div
@@ -722,20 +926,21 @@ export default function ProjectShowcase({ onOpenCaseStudy }) {
             aria-hidden={!showMore}
             className={`grid transition-[grid-template-rows,opacity] duration-500 ease-out ${
               showMore
-                ? 'mt-7 grid-rows-[1fr] opacity-100'
+                ? 'mt-12 grid-rows-[1fr] opacity-100 sm:mt-16'
                 : 'pointer-events-none mt-0 grid-rows-[0fr] opacity-0'
             }`}
           >
             <div className="overflow-hidden">
               {hasExpanded && (
-                <div className="mx-auto grid max-w-[59.5rem] grid-cols-1 gap-5 pt-1 md:grid-cols-2">
+                <div className="mx-auto flex max-w-[63rem] flex-col gap-16 pt-10 sm:gap-24 sm:pt-14 lg:gap-28">
                   {moreList.map((project, idx) => (
-                    <MacWindowProjectCard
+                    <EditorialProjectRow
                       key={project.id}
                       project={project}
                       indexNum={`0${featuredList.length + idx + 1}`}
+                      reversed={(featuredList.length + idx) % 2 === 1}
                       onOpenCaseStudy={onOpenCaseStudy}
-                      onPreviewScreens={setPreviewProject}
+                      onPreviewScreens={handleOpenPreview}
                     />
                   ))}
                 </div>
@@ -747,8 +952,9 @@ export default function ProjectShowcase({ onOpenCaseStudy }) {
 
       {/* 4-Screen Quick-Look Modal Sheet */}
       <ProjectPreviewSheet
-        project={previewProject}
-        onClose={() => setPreviewProject(null)}
+        project={previewState?.project || null}
+        initialFrameIdx={previewState?.initialFrameIdx || 0}
+        onClose={() => setPreviewState(null)}
         onOpenCaseStudy={onOpenCaseStudy}
       />
     </section>

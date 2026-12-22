@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { profile, socials } from '../portfolioData'
 import { sounds } from '../utils/audio'
+import Magnetic from './Magnetic'
 import ScrollTypeText from './ScrollTypeText'
 
 export default function ContactSection() {
@@ -65,43 +66,85 @@ export default function ContactSection() {
         </p>
 
         <div className="mt-8 flex flex-wrap items-center gap-2.5 sm:gap-3">
-          <a
-            href={`https://mail.google.com/mail/?view=cm&fs=1&to=${profile.email}`}
-            target="_blank"
-            rel="noreferrer"
-            onClick={() => sounds.play('press')}
-            className="apple-pill-primary inline-flex items-center gap-2 px-6 py-3 text-[13.5px] sm:py-3.5 sm:text-[14px]"
-          >
-            <span>start a project ↗</span>
-          </a>
+          <Magnetic strength={0.22} maxOffset={5.5}>
+            <a
+              href={`https://mail.google.com/mail/?view=cm&fs=1&to=${profile.email}`}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => sounds.play('press')}
+              className="apple-pill-primary group inline-flex items-center gap-2 px-6 py-3 text-[13.5px] sm:py-3.5 sm:text-[14px]"
+            >
+              <span>start a project</span>
+              <span className="arrow-shear" aria-hidden="true">↗</span>
+            </a>
+          </Magnetic>
 
-          <a
-            href={profile.cvUrl}
-            target="_blank"
-            rel="noreferrer"
-            onClick={() => sounds.play('press')}
-            className="apple-pill-secondary inline-flex items-center gap-2 px-5 py-3 text-[13.5px] sm:py-3.5 sm:text-[14px]"
-            title="View Archie's CV on Google Docs"
-          >
-            <span>resume ↗</span>
-          </a>
+          <Magnetic strength={0.22} maxOffset={5.5}>
+            <a
+              href={profile.cvUrl}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => sounds.play('press')}
+              className="apple-pill-secondary group inline-flex items-center gap-2 px-5 py-3 text-[13.5px] sm:py-3.5 sm:text-[14px]"
+              title="View Archie's CV on Google Docs"
+            >
+              <span>resume</span>
+              <span className="arrow-shear" aria-hidden="true">↗</span>
+            </a>
+          </Magnetic>
 
-          <button
-            type="button"
-            onClick={handleCopyEmail}
-            className="apple-pill-secondary inline-flex items-center gap-2 px-5 py-3 text-[13.5px] sm:py-3.5 sm:text-[14px] cursor-pointer"
-          >
-            <span>{copied ? 'email copied ✓' : 'copy email'}</span>
-          </button>
+          <Magnetic strength={0.22} maxOffset={5.5}>
+            <button
+              type="button"
+              onClick={handleCopyEmail}
+              className={`apple-pill-secondary inline-flex items-center gap-2 px-5 py-3 text-[13.5px] sm:py-3.5 sm:text-[14px] cursor-pointer ${
+                copied
+                  ? 'copy-pill-confirmed !border-[#1d1d1f]/25 !bg-[#1d1d1f] !text-white dark:!border-white/30 dark:!bg-white dark:!text-[#09090b]'
+                  : ''
+              }`}
+            >
+              {copied && (
+                <svg className="h-3.5 w-3.5 shrink-0" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path
+                    className="copy-check-path"
+                    d="M3.2 8.4L6.5 11.6L12.8 4.8"
+                    stroke="currentColor"
+                    strokeWidth="1.9"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              )}
+              <span>{copied ? 'email copied' : 'copy email'}</span>
+            </button>
+          </Magnetic>
 
-          <button
-            type="button"
-            onClick={handleCopyGcash}
-            className="apple-pill-secondary inline-flex items-center gap-2 px-5 py-3 text-[13.5px] sm:py-3.5 sm:text-[14px] cursor-pointer"
-            title="Copy GCash Number: +639635272862"
-          >
-            <span>{gcashCopied ? 'GCash copied (+639635272862)' : 'token fund'}</span>
-          </button>
+          <Magnetic strength={0.22} maxOffset={5.5}>
+            <button
+              type="button"
+              onClick={handleCopyGcash}
+              className={`apple-pill-secondary inline-flex items-center gap-2 px-5 py-3 text-[13.5px] sm:py-3.5 sm:text-[14px] cursor-pointer ${
+                gcashCopied
+                  ? 'copy-pill-confirmed !border-[#1d1d1f]/25 !bg-[#1d1d1f] !text-white dark:!border-white/30 dark:!bg-white dark:!text-[#09090b]'
+                  : ''
+              }`}
+              title="Copy GCash Number: +639635272862"
+            >
+              {gcashCopied && (
+                <svg className="h-3.5 w-3.5 shrink-0" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path
+                    className="copy-check-path"
+                    d="M3.2 8.4L6.5 11.6L12.8 4.8"
+                    stroke="currentColor"
+                    strokeWidth="1.9"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              )}
+              <span>{gcashCopied ? 'GCash copied (+639635272862)' : 'token fund'}</span>
+            </button>
+          </Magnetic>
         </div>
       </div>
 

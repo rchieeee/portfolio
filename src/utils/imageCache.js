@@ -82,3 +82,34 @@ export function preloadBatch(urls) {
     preloadImage(url)
   })
 }
+
+/**
+ * Schedules background image preloading during browser idle time so initial render and scroll stay instantaneous.
+ * Returns a cancel function safe to call from React effect cleanups.
+ * @param {Array<string | undefined | null>} urls
+ * @returns {() => void}
+ */
+export function scheduleIdlePreload(urls) {
+  if (typeof window === 'undefined' || !Array.isArray(urls) || urls.length === 0) {
+    return () => {}
+  }
+
+  let cancelled = false
+  const run = () => {
+    if (!cancelled) preloadBatch(urls)
+  }
+
+  if (typeof window.requestIdleCallback === 'function') {
+    const id = window.requestIdleCallback(run, { timeout: 2000 })
+    return () => {
+      cancelled = true
+      window.cancelIdleCallback?.(id)
+    }
+  }
+
+  const timer = window.setTimeout(run, 600)
+  return () => {
+    cancelled = true
+    window.clearTimeout(timer)
+  }
+}

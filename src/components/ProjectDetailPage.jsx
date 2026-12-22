@@ -86,9 +86,9 @@ export default function ProjectDetailPage({
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-color-scheme: dark)').matches)
 
-  const toggleThemeMode = () => {
+  const toggleThemeMode = (e) => {
     if (themeCooldown) return
-    onSetTheme?.(isDark ? 'light' : 'dark')
+    onSetTheme?.(isDark ? 'light' : 'dark', e)
   }
 
   const handleCycleSoundProfile = () => {

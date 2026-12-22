@@ -1,11 +1,77 @@
+import { useEffect, useRef } from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { keyMetrics, profile, socials } from '../portfolioData'
 import { sounds } from '../utils/audio'
-import { PORTRAIT_SMOOTH_MASK_URI, PORTRAIT_STIPPLE_OVERLAY_URI } from '../utils/pixelFadeMask'
+import AppleDepthPortrait from './AppleDepthPortrait'
 import KineticTypeText from './KineticTypeText'
+import Magnetic from './Magnetic'
 import ScrambleHeadlineText from './ScrambleHeadlineText'
+
+gsap.registerPlugin(ScrollTrigger)
 
 const HERO_BIO =
   'zupp... archie here — a full-stack developer and generative AI builder from the Philippines. I love turning wild ideas into fast, responsive web apps and building smart AI tools that actually get things done.'
+
+function AnimatedMetricValue({ value, active, delayMs = 0, runKey = 0 }) {
+  const numRef = useRef(null)
+
+  useEffect(() => {
+    const el = numRef.current
+    if (!el) return undefined
+
+    const match = String(value).match(/^([^\d]*)(\d+(?:\.\d+)?)(.*)$/)
+    if (!match) {
+      el.textContent = value
+      return undefined
+    }
+
+    const [, prefix, numStr, suffix] = match
+    const target = parseFloat(numStr)
+    const decimals = numStr.includes('.') ? numStr.split('.')[1].length : 0
+    const startVal = target >= 50 ? 10 : target >= 5 ? 1 : 0
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    if (prefersReduced || !active) {
+      el.textContent = value
+      return undefined
+    }
+
+    const counter = { current: startVal }
+    const render = () => {
+      el.textContent = `${prefix}${counter.current.toFixed(decimals)}${suffix}`
+    }
+    render()
+
+    const tween = gsap.to(counter, {
+      current: target,
+      duration: target >= 50 ? 1.15 : 0.9,
+      delay: delayMs / 1000,
+      ease: 'power3.out',
+      onUpdate: render,
+      onComplete: () => {
+        el.textContent = value
+      },
+    })
+
+    return () => {
+      tween.kill()
+    }
+  }, [value, active, delayMs, runKey])
+
+  return (
+    <span className="relative inline-block tabular-nums">
+      <span className="invisible select-none" aria-hidden="true">
+        {value}
+      </span>
+      <span ref={numRef} className="absolute inset-0">
+        {value}
+      </span>
+    </span>
+  )
+}
 
 export default function Hero({
   isIntroGliding = false,
@@ -15,10 +81,37 @@ export default function Hero({
 }) {
   const minimalSocials = socials.filter((s) => s.label !== 'Facebook')
   const kinetic = isPortfolioReady && entranceKey > 0
+  const sectionRef = useRef(null)
+  const heroStageRef = useRef(null)
+
+  useEffect(() => {
+    const sectionEl = sectionRef.current
+    const stageEl = heroStageRef.current
+    if (!sectionEl || !stageEl || typeof window === 'undefined') return undefined
+
+    const mm = gsap.matchMedia()
+    mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
+      gsap.to(stageEl, {
+        y: -26,
+        opacity: 0.42,
+        scale: 0.986,
+        ease: 'none',
+        force3D: true,
+        scrollTrigger: {
+          trigger: sectionEl,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: 0.5,
+        },
+      })
+    })
+
+    return () => mm.revert()
+  }, [])
 
   return (
-    <section id="top" className="relative pt-8 pb-14 sm:pt-16 sm:pb-24">
-      <div className="grid grid-cols-1 gap-6 sm:gap-8 lg:grid-cols-12 lg:items-end lg:gap-10">
+    <section ref={sectionRef} id="top" className="relative pt-8 pb-14 sm:pt-16 sm:pb-24">
+      <div ref={heroStageRef} className="grid grid-cols-1 gap-6 sm:gap-8 lg:grid-cols-12 lg:items-end lg:gap-10">
         {/* ── Portrait Column (Mobile-First Centered on top, Desktop Right Column) ── */}
         <div
           key={kinetic ? `portrait-${entranceKey}` : 'portrait-static'}
@@ -26,47 +119,7 @@ export default function Hero({
             kinetic ? 'kinetic-enter kinetic-d1' : 'reveal d1'
           }`}
         >
-          <div
-            style={{
-              maskImage: PORTRAIT_SMOOTH_MASK_URI,
-              WebkitMaskImage: PORTRAIT_SMOOTH_MASK_URI,
-              maskSize: '100% 100%',
-              WebkitMaskSize: '100% 100%',
-              maskRepeat: 'no-repeat',
-              WebkitMaskRepeat: 'no-repeat',
-            }}
-            className="pointer-events-none relative select-none mx-auto aspect-[4/5] w-[225px] sm:w-[270px] lg:ml-auto lg:mr-0 lg:w-full lg:max-w-[345px]"
-          >
-            <img
-              src="/profile_picture/portrait_light.webp"
-              alt={profile.name}
-              width={800}
-              height={1000}
-              decoding="async"
-              fetchPriority="high"
-              className="h-full w-full object-cover object-top dark:hidden"
-            />
-            <img
-              src="/profile_picture/portrait_dark.webp"
-              alt={profile.name}
-              width={800}
-              height={1000}
-              decoding="async"
-              fetchPriority="high"
-              className="hidden h-full w-full object-cover object-top dark:block"
-            />
-            {/* Whisper-subtle micro-stipple texture along lower fade transition */}
-            <div
-              aria-hidden="true"
-              style={{
-                backgroundImage: PORTRAIT_STIPPLE_OVERLAY_URI,
-                maskImage: 'linear-gradient(to bottom, transparent 48%, rgba(0,0,0,0.45) 75%, transparent 100%)',
-                WebkitMaskImage:
-                  'linear-gradient(to bottom, transparent 48%, rgba(0,0,0,0.45) 75%, transparent 100%)',
-              }}
-              className="pointer-events-none absolute inset-0 opacity-60 dark:invert"
-            />
-          </div>
+          <AppleDepthPortrait alt={profile.name} />
         </div>
 
         {/* ── Text & Pitch Column (Mobile Below Portrait & Centered, Desktop Left Column) ── */}
@@ -114,24 +167,29 @@ export default function Hero({
               kinetic ? 'kinetic-enter kinetic-d3' : 'reveal d4'
             }`}
           >
-            <a
-              href="#projects"
-              onClick={() => sounds.play('press')}
-              className="apple-pill-primary inline-flex items-center gap-2 px-5 py-3 text-[13.5px] sm:px-6 sm:text-[14px]"
-            >
-              <span>explore work</span>
-              <svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none">
-                <path d="M8 3v10M3 8l5 5 5-5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </a>
+            <Magnetic>
+              <a
+                href="#projects"
+                onClick={() => sounds.play('press')}
+                className="apple-pill-primary group inline-flex items-center gap-2 px-5 py-3 text-[13.5px] sm:px-6 sm:text-[14px]"
+              >
+                <span>explore work</span>
+                <svg className="arrow-down-shear h-3.5 w-3.5" viewBox="0 0 16 16" fill="none">
+                  <path d="M8 3v10M3 8l5 5 5-5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </a>
+            </Magnetic>
 
-            <a
-              href="#contact"
-              onClick={() => sounds.play('tick')}
-              className="apple-pill-secondary inline-flex items-center gap-1.5 px-4.5 py-3 text-[13.5px] sm:px-5 sm:text-[14px]"
-            >
-              <span>start a project ↗</span>
-            </a>
+            <Magnetic>
+              <a
+                href="#contact"
+                onClick={() => sounds.play('tick')}
+                className="apple-pill-secondary group inline-flex items-center gap-1.5 px-4.5 py-3 text-[13.5px] sm:px-5 sm:text-[14px]"
+              >
+                <span>start a project</span>
+                <span className="arrow-shear" aria-hidden="true">↗</span>
+              </a>
+            </Magnetic>
           </div>
 
           {/* Minimal Monochrome Social Strip */}
@@ -175,7 +233,12 @@ export default function Hero({
               }`}
             >
               <div className="text-[clamp(1.65rem,3vw,2.15rem)] font-semibold tracking-[-0.035em] text-[#1d1d1f] tabular-nums dark:text-[#f5f5f7]">
-                {metric.value}
+                <AnimatedMetricValue
+                  value={metric.value}
+                  active={isIntroGliding || isIntroDone}
+                  delayMs={120 + idx * 75}
+                  runKey={entranceKey}
+                />
               </div>
               <div className="text-[13px] font-medium text-[#1d1d1f] dark:text-[#f5f5f7]">
                 {metric.label}
